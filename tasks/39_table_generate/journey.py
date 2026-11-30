@@ -40,7 +40,7 @@ BUNDLE = ("noise", 7)
 # 問題の設定の受け持ちの場所 (ML-Quest の PART)
 PART = "ml.parts.0"
 
-# 見本「総菜の作る量」の答えを, 表を作る課題に直す答え (受け持ちは作るで,
+# 見本「総菜を作る量」の答えを, 表を作る課題に直す答え (受け持ちは作るで,
 # 正解の出どころは自分自身. ML-Pathfinder の表の生成のテストと同じ順)
 PROBLEM_ANSWERS: list[tuple[str, Any]] = [
     ("issue.owner", "住宅の価格の分析の係"),
@@ -175,7 +175,7 @@ def set_problem(
     """
     # 見本から名前を付けた作成と, 表を作る課題への答え直しと表の入力
     view = pf.ok("POST", "/api/problems", {
-        "example": "総菜の作る量", "name": "住宅の表に似た表"
+        "example": "総菜を作る量", "name": "住宅の表に似た表"
     })
     pid = view["id"]
     for key, value in PROBLEM_ANSWERS:

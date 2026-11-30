@@ -109,7 +109,7 @@ def build(work: Path) -> dict:
     past = work / "data" / "sozai_past.csv"
     frame[frame["date"] >= "2025-10-03"].to_csv(past, index=False)
     setup = {
-        "example": "総菜の作る量",
+        "example": "総菜を作る量",
         "data": data,
         "past": past,
         # 今のやり方: 前の週の同じ曜日と同じ数 (7 期前)
@@ -129,5 +129,5 @@ def build(work: Path) -> dict:
 
 
 if __name__ == "__main__":
-    failed = main_with(build, "時系列の予測 (総菜の作る量)", sys.argv[1:])
+    failed = main_with(build, "時系列の予測 (総菜を作る量)", sys.argv[1:])
     sys.exit(1 if failed else 0)

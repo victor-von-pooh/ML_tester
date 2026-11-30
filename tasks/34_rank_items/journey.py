@@ -35,7 +35,7 @@ VERSION = 8
 # 問題の設定の受け持ちの場所 (ML-Quest の PART)
 PART = "ml.parts.0"
 
-# 見本「総菜の作る量」の答えを, 会員に勧める品の課題に直す答え (受け持ちは
+# 見本「総菜を作る量」の答えを, 会員に勧める品の課題に直す答え (受け持ちは
 # 並べるで, 反応の記録から学ぶ. ML-Pathfinder の並べるのテストと同じ順)
 PROBLEM_ANSWERS: list[tuple[str, Any]] = [
     ("issue.owner", "売り場の係"),
@@ -199,7 +199,7 @@ def set_problem(
     """
     # 見本から名前を付けた作成と, 課題と受け持ちの答え直し
     view = pf.ok("POST", "/api/problems", {
-        "example": "総菜の作る量", "name": "会員に勧める品"
+        "example": "総菜を作る量", "name": "会員に勧める品"
     })
     pid = view["id"]
     for key, value in PROBLEM_ANSWERS:

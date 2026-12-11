@@ -254,14 +254,14 @@ code { font-family: var(--font-mono); font-size: .9em; }
 <div class="goal">
   <p class="eyebrow">目指すこと</p>
   <strong>機械学習の知識はあるが、コードと実験の雑務に時間を取られたくない人が、自分の課題を持ち込んで、誰かが納得できる結論に着くまでの手間を消す。</strong>
-  <p class="note">相手は顧客や上司、教授、自分自身のどれでもよい。今のやり方との比べ、たどり直し、再現は、どの人にも共通する中心です。この資料の案は全て、この物差しで並べています。</p>
+  <p class="note">相手は顧客や上司、教授、自分自身のどれでもよい。どの相手に見せる場合も、今のやり方と比べること、筋をたどり直せること、再現できることが要になります。この資料の案は全て、この物差しで並べています。</p>
 </div>
 
 <section class="block" id="map">
   <div class="prose">
     <p class="eyebrow">1. 今どこまで来ているか</p>
     <h2>9 つの場面ごとの、残っている手間</h2>
-    <p>ユーザーが課題を持ち込んでから結論を見せるまでを 9 つの場面に分け、今のアプリでできることと、まだ残る手間を並べました。各リポジトリの README、操作ガイド、設計、TODO.md、チュートリアルから拾っています。手間の大きさは、目指すことへの響きで 3 段に分けました。</p>
+    <p>ユーザーが課題を持ち込んでから結論を見せるまでを 9 つの場面に分け、今のアプリでできることと、まだ残る手間を並べました。各リポジトリの README、操作ガイド、設計、TODO.md、チュートリアルから拾っています。手間の大きさは、目指すことにどれだけ響くかで 3 段に分けました。</p>
   </div>
   <div class="journey">
     <table>
@@ -274,12 +274,12 @@ code { font-family: var(--font-mono); font-size: .9em; }
         <tr><td>5. 学習</td><td>学習のプロジェクトを自動で登録。単純な答えと比べた判定。各アプリの main では残り時間と失敗の原因も出る (ML-Studio にはまだ取り込まれていない)</td><td>段の数だけ同じ流れを繰り返す。初めての学習は環境づくりに数分かかる。起動の直後に、問題のページの進みが「読めませんでした。」になることがある</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 C</span></div></td></tr>
         <tr><td>6. 結論</td><td>結論、理由、前提、詳しくの順の画面。損得から何をどれだけするかを出す。前提を動かして試せる</td><td>推論するデータは毎回自分で取ってくる。「月に 1 回見直す」と答えても、それを受けて動くものが無い</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 F</span></div></td></tr>
         <tr><td>7. 人に見せる</td><td>結論の「1 枚に書き出す」(題、決めること、結論、根拠、前提。PDF にできる)。予測の表の CSV。スマホから結果の文を共有</td><td>問い、比べる相手、データの気付き、判定、結論を 1 本の筋で見せるものが無い。ML-Studio を持たない人にはリンクを渡せない</td><td><span class="heat h3">大</span></td><td><div class="tags"><span class="tag">案 D</span></div></td></tr>
-        <tr><td>8. 直して比べる</td><td>前の段階を直すと後ろが「古い」と出る。結果を 2〜6 個選んで違いを比べる</td><td>1 mm を 5 mm に変える案 1 つでも、書き出しから推論までを手で通し直す。学習のプロジェクトとデータセットは最新の案で上書きされる (実験と結果は残る)</td><td><span class="heat h3">大</span></td><td><div class="tags"><span class="tag">案 C</span><span class="tag">案 E</span></div></td></tr>
-        <tr><td>9. スマホ</td><td>問題の進捗、学習の曲線と停止、結果の要約と共有、写真で推論、終わりの通知</td><td>つなぐまでの準備が重く、起動し直すと QR コードを読み直す。見られるのは要約までで、判断の続きは Mac に戻る</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 G</span></div></td></tr>
+        <tr><td>8. 直して比べる</td><td>前の段階を直すと後ろが「古い」と出る。結果を 2〜6 個選んで違いを比べる</td><td>傘の課題で雨とみなす量を 1 mm から 5 mm に変えるだけでも、書き出しから推論までを手で通し直す。学習のプロジェクトとデータセットは最新の案で上書きされる (実験と結果は残る)</td><td><span class="heat h3">大</span></td><td><div class="tags"><span class="tag">案 C</span><span class="tag">案 E</span></div></td></tr>
+        <tr><td>9. スマホ</td><td>問題の進捗、学習の曲線と停止、結果の要約と共有、写真で推論、終わりの通知</td><td>つなぐまでの準備が重く、起動し直すと QR コードを読み直す。見られるのは要約までで、判断の続きは Mac に戻ってする</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 G</span></div></td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">大きい穴は場面 7 と 8 にあります。どちらも「誰かが納得できる」に直接効くためです。場面 3 の決め残しは各アプリの main で直っていて、ML-Studio に取り込めば届きます。</p>
+  <p class="note">大きい穴は場面 7 と 8 にあります。どちらも「誰かが納得できる」に直接効くためです。場面 3 で決めていないことが残る問題は各アプリの main で直っていて、ML-Studio に取り込めば届きます。</p>
 </section>
 
 <section class="block" id="index">
@@ -542,7 +542,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
     <div><h4>変えること</h4><ul>
       <li>「案」を 1 つの単位にする。案は元の案からの違い (変えた答え) だけを持ち、学習のプロジェクトは案ごとに分けて残す</li>
       <li>変える所を選ぶと、案 C の「最後まで流す」でその案を回す。複数の案を順に回せる</li>
-      <li>案の比べは 1 つの表に並べる。目的変数の作り方が違う案どうしの損は同じ物差しで並ばないので、今の決まりのとおり「比べる相手 (今のやり方) との損の差」で並べる。選んだ案を報告 (案 D) に使う</li>
+      <li>案の比べは 1 つの表に並べる。目的変数の作り方が違う案どうしは、損を同じ物差しで並べられない。そのため今の決まりのとおり、比べる相手 (今のやり方) との損の差で並べる。選んだ案を報告 (案 D) に使う</li>
     </ul></div>
   </div>
   <div class="compare">
@@ -560,7 +560,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
             <div class="m-row"><h5>案</h5><span class="m-btn ghost">＋ 案を足す</span></div>
             <div class="m-scroll"><table class="m-table">
               <tr><th>案</th><th>変えた所</th><th>状態</th><th>今のやり方より減った損</th><th>判定</th></tr>
-              <tr><td>基の案</td><td class="m-muted">—</td><td><span class="m-pill green">済み</span></td><td class="n">20%</td><td><span class="m-pill green">良い</span></td></tr>
+              <tr><td>元の案</td><td class="m-muted">—</td><td><span class="m-pill green">済み</span></td><td class="n">20%</td><td><span class="m-pill green">良い</span></td></tr>
               <tr class="best"><td>5 mm</td><td>雨とは 5 mm から</td><td><span class="m-pill green">済み</span></td><td class="n">31%</td><td><span class="m-pill green">良い</span></td></tr>
               <tr><td>10 年分</td><td>学習の期間 5 年 → 10 年</td><td><span class="m-pill amber">学習中</span></td><td class="n">—</td><td>—</td></tr>
               <tr><td>今のやり方</td><td>前日の天気予報だけで決める</td><td><span class="m-pill gray">比べる相手</span></td><td class="n">0%</td><td>—</td></tr>
@@ -569,7 +569,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
           </div>
           <div class="m-card">
             <h5>案を足す</h5>
-            <span>元にする案: <b>基の案</b> ・ 変える答え: <b>雨とは何 mm からですか</b> → <b>10 mm</b></span>
+            <span>元にする案: <b>元の案</b> ・ 変える答え: <b>雨とは何 mm からですか</b> → <b>10 mm</b></span>
             <div class="m-row"><span class="m-muted">学習のプロジェクトは案ごとに分けて残します</span><span class="m-btn">この案を最後まで流す</span></div>
           </div>
         </div>
@@ -622,7 +622,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
           <div class="m-card">
             <div class="m-row"><h5>運用</h5><span class="m-pill green">回っています</span></div>
             <table class="m-table">
-              <tr><th>推論するデータ</th><td>~/Downloads/気象/*.csv の一番新しいもの</td></tr>
+              <tr><th>推論するデータ</th><td>決めたフォルダの一番新しい CSV</td></tr>
               <tr><th>見直す頻度</th><td>毎朝 6:00 (問題の設定の「運用」の答え)</td></tr>
               <tr><th>答え合わせ</th><td>答えの出た日を自動で数える。直近 30 日で当たった割合 88%</td></tr>
               <tr><th>知らせる時</th><td>結論が前日と変わった時、当てにできなくなった時</td></tr>
@@ -647,8 +647,8 @@ code { font-family: var(--font-mono); font-size: .9em; }
   </div>
   <div class="why">
     <div><h4>今の困りごと</h4><ul>
-      <li>スマホでできるのは、進捗を見る、学習を止める、同じ設定でやり直す、結果の要約を見て共有する、写真で推論する、まで。前提を動かす、案を選ぶ、決めることに答える、は Mac に戻る</li>
-      <li>つなぐまでに Tailscale の導入、ホスト名を調べる、起動の引数、5 分で切れる QR コード、と手順が多い。ML-Studio を起動し直すと、全てのスマホが QR コードを読み直す</li>
+      <li>スマホでできるのは、進捗を見る、学習を止める、同じ設定でやり直す、結果の要約を見て共有する、写真で推論する、まで。前提を動かすこと、案を選ぶこと、決めることに答えることは、Mac に戻ってする</li>
+      <li>つなぐまでに、Tailscale を入れる、ホスト名を調べる、起動の引数を足す、5 分で切れる QR コードを読む、と手順が多い。ML-Studio を起動し直すと、全てのスマホが QR コードを読み直す</li>
       <li>Release の APK がまだ無く、手元でビルドして入れる</li>
     </ul></div>
     <div><h4>変えること</h4><ul>
@@ -697,7 +697,7 @@ code { font-family: var(--font-mono); font-size: .9em; }
     <div class="stage-card">
       <div class="when"><span>節目 1</span><b>信じて進める</b></div>
       <div class="body">
-        <ul><li>各アプリの main に入った直し (データの分析の決め残し、段階の済みと古い、学習の残り時間と失敗の原因) を ML-Studio に取り込む</li><li>今の TODO に残る案内の食い違い (理由の文と違う案内、起動直後に進みが読めない) を直す</li><li>案 A 決めることを段階をまたいで 1 か所に集める</li><li>案 B 結論に効く問いから答える</li></ul>
+        <ul><li>各アプリの main に入った直し (データの分析で決めていないことの扱い、段階の済みと古い、学習の残り時間と失敗の原因) を ML-Studio に取り込む</li><li>今の TODO に残る案内の食い違い (理由の文と違う案内、起動直後に進みが読めない) を直す</li><li>案 A 決めることを段階をまたいで 1 か所に集める</li><li>案 B 結論に効く問いから答える</li></ul>
         <p class="done-when"><b>終わりの形:</b> 新しい課題を持ち込んだ人が、チュートリアルを読まずに案内だけで最初の結論まで着く。途中で決めたことを全て言える。</p>
       </div>
     </div>
@@ -732,9 +732,9 @@ code { font-family: var(--font-mono); font-size: .9em; }
     <p>どの案も、段階どうしの約束が 1 か所で決まっていることを前提にします。今すでに動いているものもあります。</p>
   </div>
   <div class="foundation">
-    <div><b>呼び方を 1 か所に置く</b><span>タスク、前処理の手順、分割などの日本語の名前を、値を決めている所が 1 つだけ持つ (ML-Studio の Issue #255 で方針が決まり、週末のテストの後に別の Issue で進める予定)。案 A と案 D は、段階をまたいで同じ呼び方が出ることが前提になる。</span></div>
-    <div><b>各アプリの直しを早く ML-Studio に届ける</b><span>この資料を書いた時点で、ML-Studio が持つ 5 つのアプリは各アプリの main から 8〜18 コミット遅れていた。ユーザーが触るのは ML-Studio なので、直しは取り込むまで届かない。取り込みの間を短くするほど、案の効き目が早く確かめられる。</span></div>
-    <div><b>「済み」「古い」を正しく出す</b><span>段階どうしの約束 (R13) に、段階ごとの条件と決め残しの扱いを足し、各アプリの main を合わせた。案 A の決めることと、案 E の案ごとの状態は、この約束の上に乗る。</span></div>
+    <div><b>呼び方を 1 か所に置く</b><span>タスク、前処理の手順、分割などの日本語の名前を、値を決めている所が 1 つだけ持つ (ML-Studio の Issue #255 で方針が決まっている)。案 A と案 D は、段階をまたいで同じ呼び方が出ることが前提になる。</span></div>
+    <div><b>各アプリの直しを早く ML-Studio に届ける</b><span>ML-Studio が持つ 5 つのアプリは、各アプリの main より古いことがある。ユーザーが触るのは ML-Studio なので、直しは取り込むまで届かない。取り込みの間を短くするほど、案の効き目が早く確かめられる。</span></div>
+    <div><b>「済み」「古い」を正しく出す</b><span>段階どうしの約束 (R13) は段階ごとの条件と決めていないことの扱いを持ち、各アプリの main はこの約束に合っている。案 A の決めることと、案 E の案ごとの状態は、この約束の上に乗る。</span></div>
     <div><b>案と学習のプロジェクトの保存場所</b><span>今は 1 つの問題に 1 つの学習のプロジェクト。案 E では、案ごとに分けて残す形を ML-Studio の設計で先に決める。</span></div>
   </div>
 </section>

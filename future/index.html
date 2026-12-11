@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ML-Studio の将来像</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 読み物の 1 段組み. 案ごとに「AS-IS の写真」と「TO-BE のモック」を左右に並べ, 狭い画面では縦に積む */
+:root {
+  --bg: #f6f7f9;
+  --paper: #ffffff;
+  --ink: #1b2430;
+  --muted: #5b6676;
+  --line: #dde2ea;
+  --accent: #1d5fd1;
+  --accent-soft: #e3edff;
+  --tobe: #12805c;
+  --tobe-soft: #dff3ea;
+  --asis: #8a5a00;
+  --asis-soft: #fbefd5;
+  --warn: #b45309;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* モックの中は今のアプリの見た目に合わせ, テーマに依らず明るい色で描く */
+  --app-bar: #1f2328;
+  --app-bar-ink: #e6e8eb;
+  --app-next: #e0f2fe;
+  --app-next-ink: #0b4a6f;
+  --app-bg: #f5f6f8;
+  --app-card: #ffffff;
+  --app-ink: #1f2328;
+  --app-muted: #6b7280;
+  --app-line: #e5e7eb;
+  --app-blue: #2563eb;
+  --app-green: #16803c;
+  --app-amber-bg: #fef3c7;
+  --app-amber: #92400e;
+  --app-red-bg: #fee2e2;
+  --app-red: #b91c1c;
+  --phone-bg: #fdf7ff;
+  --phone-card: #ece6f0;
+  --phone-accent: #6750a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --paper: #181d25; --ink: #e7ebf1; --muted: #a2acba; --line: #2b3340;
+    --accent: #7aa7ff; --accent-soft: #1c2a44; --tobe: #5fd3a6; --tobe-soft: #15322a;
+    --asis: #f2c46b; --asis-soft: #3a2d12; --warn: #f0a35a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --paper: #181d25; --ink: #e7ebf1; --muted: #a2acba; --line: #2b3340;
+  --accent: #7aa7ff; --accent-soft: #1c2a44; --tobe: #5fd3a6; --tobe-soft: #15322a;
+  --asis: #f2c46b; --asis-soft: #3a2d12; --warn: #f0a35a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.8;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.35; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.6vw, 44px); font-weight: 900; letter-spacing: .01em; }
+h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 700; }
+h3 { font-size: 19px; font-weight: 700; }
+p { margin: 0; }
+.prose { max-width: 68ch; display: grid; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+section.block { display: grid; gap: 20px; padding-block: 44px; border-top: 1px solid var(--line); }
+header.top { display: grid; gap: 18px; padding-bottom: 36px; }
+.lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+.note { font-size: 13px; color: var(--muted); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 目指すこと */
+.goal {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  padding: 22px 24px; display: grid; gap: 10px;
+}
+.goal strong { font-family: var(--font-display); font-size: 20px; line-height: 1.5; }
+
+/* 流れの地図 */
+.journey { overflow-x: auto; }
+.journey table { border-collapse: collapse; min-width: 860px; width: 100%; font-size: 13.5px; }
+.journey th, .journey td { border-bottom: 1px solid var(--line); padding: 10px 10px; vertical-align: top; text-align: left; }
+.journey th { font-weight: 700; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+.journey td:first-child { white-space: nowrap; font-weight: 700; }
+.heat { display: inline-block; min-width: 4.6em; text-align: center; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 10px; }
+.heat.h3 { background: #fde2e1; color: #9b1c1c; }
+.heat.h2 { background: var(--asis-soft); color: var(--asis); }
+.heat.h1 { background: var(--tobe-soft); color: var(--tobe); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--muted); white-space: nowrap; }
+
+/* 案の一覧 */
+.index { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.index a {
+  display: grid; gap: 4px; text-decoration: none; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+}
+.index a:hover { border-color: var(--accent); }
+.index .k { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.index .t { font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 1.45; }
+.index .s { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+/* 案 */
+.proposal { display: grid; gap: 18px; padding-block: 44px; border-top: 1px solid var(--line); }
+.proposal .head { display: grid; gap: 8px; }
+.proposal .k { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12px; border-radius: 999px; padding: 2px 10px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.chip.size { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.why > div { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.why h4 { font-size: 14px; margin-bottom: 6px; }
+.why ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
+.why li + li { margin-top: 4px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 860px) { .compare { grid-template-columns: 1fr; } }
+.side { display: grid; gap: 8px; min-width: 0; }
+.label { justify-self: start; font-family: var(--font-mono); font-weight: 600; font-size: 12px; letter-spacing: .08em; border-radius: 6px; padding: 2px 8px; }
+.label.asis { background: var(--asis-soft); color: var(--asis); }
+.label.tobe { background: var(--tobe-soft); color: var(--tobe); }
+.shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.shot img { display: block; width: 100%; height: auto; }
+.cap { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.phones { display: flex; gap: 12px; flex-wrap: wrap; }
+.phones .shot { width: calc(50% - 6px); min-width: 150px; max-width: 230px; }
+
+/* TO-BE のモック (今のアプリの見た目に寄せる) */
+.mock {
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: var(--app-bg); color: var(--app-ink); font-size: 12.5px; line-height: 1.6;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; position: relative;
+}
+.mock::after {
+  content: "案のモック"; position: absolute; right: 8px; bottom: 6px;
+  font-size: 10px; color: var(--app-muted); letter-spacing: .08em;
+}
+.m-bar { display: flex; align-items: center; gap: 10px; background: var(--app-bar); color: var(--app-bar-ink); padding: 8px 12px; flex-wrap: wrap; }
+.m-logo { font-weight: 800; font-size: 14px; }
+.m-select { border: 1px solid #4b5563; border-radius: 6px; padding: 1px 8px; font-size: 11px; }
+.m-stages { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+.m-stage { display: inline-flex; align-items: center; gap: 4px; opacity: .85; }
+.m-stage i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; border: 1.5px solid currentColor; }
+.m-stage.done i { background: #22c55e; border-color: #22c55e; }
+.m-stage.stale i { background: #f59e0b; border-color: #f59e0b; }
+.m-stage.now { background: #374151; border-radius: 999px; padding: 1px 8px; opacity: 1; font-weight: 700; }
+.m-next { display: flex; align-items: center; gap: 10px; background: var(--app-next); color: var(--app-next-ink); padding: 8px 12px; flex-wrap: wrap; }
+.m-next b { font-size: 11px; color: var(--app-blue); }
+.m-body { padding: 12px; display: grid; gap: 10px; }
+.m-card { background: var(--app-card); border: 1px solid var(--app-line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.m-card h5 { margin: 0; font-size: 13px; }
+.m-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.m-btn { display: inline-block; background: var(--app-green); color: #fff; border-radius: 6px; padding: 3px 10px; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+.m-btn.ghost { background: #fff; color: var(--app-ink); border: 1px solid var(--app-line); font-weight: 500; }
+.m-btn.blue { background: var(--app-blue); }
+.m-pill { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.m-pill.amber { background: var(--app-amber-bg); color: var(--app-amber); }
+.m-pill.green { background: #dcfce7; color: var(--app-green); }
+.m-pill.red { background: var(--app-red-bg); color: var(--app-red); }
+.m-pill.gray { background: #eef0f3; color: var(--app-muted); }
+.m-muted { color: var(--app-muted); }
+.m-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.m-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; border-top: 1px solid var(--app-line); padding-top: 6px; }
+.m-list li:first-child { border-top: 0; padding-top: 0; }
+.m-num { font-family: var(--font-mono); font-size: 11px; color: var(--app-muted); }
+.m-flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.m-flow div { border-radius: 6px; padding: 6px 4px; text-align: center; font-size: 10.5px; line-height: 1.4; background: #eef2f7; color: var(--app-muted); }
+.m-flow .ok { background: #dcfce7; color: var(--app-green); font-weight: 700; }
+.m-flow .run { background: #dbeafe; color: var(--app-blue); font-weight: 700; }
+.m-flow .stop { background: var(--app-amber-bg); color: var(--app-amber); font-weight: 700; }
+.m-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.m-table th, .m-table td { border-bottom: 1px solid var(--app-line); padding: 5px 6px; text-align: left; vertical-align: top; }
+.m-table th { color: var(--app-muted); font-weight: 600; font-size: 10.5px; }
+.m-table td.n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.m-table tr.best td { background: #f0fdf4; }
+.m-scroll { overflow-x: auto; }
+.m-big { font-size: 17px; font-weight: 800; line-height: 1.4; }
+.m-steps { display: grid; gap: 0; counter-reset: s; }
+.m-steps > div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--app-line); }
+.m-steps > div:first-child { border-top: 0; }
+.m-steps > div::before { counter-increment: s; content: counter(s); font-family: var(--font-mono); font-size: 11px; color: #fff; background: var(--app-blue); border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; margin-top: 2px; }
+.m-split { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+@media (max-width: 520px) { .m-split { grid-template-columns: 1fr; } }
+.m-side { display: grid; gap: 4px; align-content: start; font-size: 11.5px; }
+.m-side div { padding: 4px 8px; border-radius: 6px; }
+.m-side .on { background: #dbeafe; color: var(--app-blue); font-weight: 700; }
+.m-badge { font-size: 10px; border: 1px solid var(--app-line); border-radius: 4px; padding: 0 4px; color: var(--app-muted); }
+.m-slider { height: 4px; border-radius: 4px; background: #dbeafe; position: relative; margin: 8px 0 4px; }
+.m-slider::after { content: ""; position: absolute; left: 62%; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--app-blue); }
+
+/* スマホのモック */
+.phone {
+  width: 220px; max-width: 100%; border-radius: 26px; border: 8px solid #1f2328; background: var(--phone-bg);
+  color: #1d1b20; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 11.5px; line-height: 1.55;
+  padding: 14px 10px 10px; display: grid; gap: 8px; position: relative;
+}
+.phone::after { content: "案のモック"; position: absolute; right: 10px; bottom: 4px; font-size: 9px; color: #79747e; }
+.phone h6 { margin: 0; font-size: 17px; font-weight: 500; }
+.p-card { background: var(--phone-card); border-radius: 14px; padding: 10px 12px; display: grid; gap: 4px; }
+.p-card.sel { outline: 2px solid var(--phone-accent); }
+.p-card b { font-size: 12.5px; }
+.p-notice { background: #fff; border-radius: 14px; padding: 8px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: grid; gap: 2px; }
+.p-notice small { color: #79747e; font-size: 10px; }
+.p-btn { justify-self: start; background: var(--phone-accent); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 11px; }
+.p-btn.ghost { background: transparent; color: var(--phone-accent); border: 1px solid #cac4d0; }
+.p-tabs { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 10px; color: #49454f; border-top: 1px solid #e7e0ec; padding-top: 6px; }
+.p-tabs .on { color: var(--phone-accent); font-weight: 700; }
+.phone-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+
+/* 進める順 */
+.road { display: grid; gap: 14px; }
+.stage-card { display: grid; grid-template-columns: 120px 1fr; gap: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+@media (max-width: 640px) { .stage-card { grid-template-columns: 1fr; } }
+.stage-card .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: grid; gap: 2px; align-content: start; }
+.stage-card .when b { font-family: var(--font-display); font-size: 20px; color: var(--accent); }
+.stage-card .body { display: grid; gap: 8px; min-width: 0; }
+.stage-card ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
+.done-when { font-size: 13.5px; background: var(--tobe-soft); color: var(--ink); border-radius: 8px; padding: 8px 12px; }
+.done-when b { color: var(--tobe); }
+
+.foundation { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.foundation > div { background: var(--paper); border: 1px dashed var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14px; display: grid; gap: 4px; min-width: 0; }
+.foundation b { font-family: var(--font-display); }
+.questions { display: grid; gap: 10px; }
+.questions > div { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; font-size: 14px; display: grid; gap: 4px; }
+footer { padding-top: 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+code { font-family: var(--font-mono); font-size: .9em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">ML-Studio と ML-Mobile ・ 将来像の案</p>
+  <h1>課題を持ち込んで、<br>人に見せられる結論まで</h1>
+  <p class="lede">今のアプリは、問題を 1 つ選べば 5 つの段階をボタンでたどれる所まで来ました。この資料は、そこから先に何を足せば「判断以外の手間」がさらに消えるかを、今の画面 (AS-IS) と案のモック (TO-BE) を並べて考えるためのものです。開発の前にイメージをすり合わせるための案で、決まったことではありません。</p>
+</header>
+
+<div class="goal">
+  <p class="eyebrow">目指すこと</p>
+  <strong>機械学習の知識はあるが、コードと実験の雑務に時間を取られたくない人が、自分の課題を持ち込んで、誰かが納得できる結論に着くまでの手間を消す。</strong>
+  <p class="note">相手は顧客や上司、教授、自分自身のどれでもよい。どの相手に見せる場合も、今のやり方と比べること、筋をたどり直せること、再現できることが要になります。この資料の案は全て、この物差しで並べています。</p>
+</div>
+
+<section class="block" id="map">
+  <div class="prose">
+    <p class="eyebrow">1. 今どこまで来ているか</p>
+    <h2>9 つの場面ごとの、残っている手間</h2>
+    <p>ユーザーが課題を持ち込んでから結論を見せるまでを 9 つの場面に分け、今のアプリでできることと、まだ残る手間を並べました。各リポジトリの README、操作ガイド、設計、TODO.md、チュートリアルから拾っています。手間の大きさは、目指すことにどれだけ響くかで 3 段に分けました。</p>
+  </div>
+  <div class="journey">
+    <table>
+      <thead><tr><th>場面</th><th>今できること</th><th>残る手間の例</th><th>手間</th><th>効く案</th></tr></thead>
+      <tbody>
+        <tr><td>1. 始める</td><td>3 つのコマンドで導入と起動。ホームに「チュートリアルで始める」。チュートリアルを画面の右の欄で開ける</td><td>端末の作業から始まる。初回の導入で約 1 GB。説明が 6 つの操作ガイドに分かれている</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 G</span></div></td></tr>
+        <tr><td>2. 問題にする</td><td>10 の節の問いに 1 問ずつ答える。データを入れると読み方を画面が見つける。課題を段に分けられる</td><td>傘の課題で問いが 51。結論を左右する 6 つのまとまり (18 問ほど) を、画面では見分けられない</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 B</span></div></td></tr>
+        <tr><td>3. データ</td><td>問題との食い違いを出し、前処理の手順を自動で作る。「決めてほしいこと」の一覧があり、残る間は済みにならない (この直しは ML-Studio にまだ取り込まれていない)</td><td>決めることが段階の中にしか無く、問題のページからは見えない。文字列とカテゴリの列は、答えを漏らしていても「残す」を選べる</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 A</span></div></td></tr>
+        <tr><td>4. モデル</td><td>役割に合う雛形が開き、「入力と出力を作る」で形を合わせる。キャンバスで組める</td><td>段に分けた問題で、2 段目にも 1 段目の雛形を勧める。候補を作る所と比べる所が別の段階</td><td><span class="heat h1">小</span></td><td><div class="tags"><span class="tag">案 A</span></div></td></tr>
+        <tr><td>5. 学習</td><td>学習のプロジェクトを自動で登録。単純な答えと比べた判定。各アプリの main では残り時間と失敗の原因も出る (ML-Studio にはまだ取り込まれていない)</td><td>段の数だけ同じ流れを繰り返す。初めての学習は環境づくりに数分かかる。起動の直後に、問題のページの進みが「読めませんでした。」になることがある</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 C</span></div></td></tr>
+        <tr><td>6. 結論</td><td>結論、理由、前提、詳しくの順の画面。損得から何をどれだけするかを出す。前提を動かして試せる</td><td>推論するデータは毎回自分で取ってくる。「月に 1 回見直す」と答えても、それを受けて動くものが無い</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 F</span></div></td></tr>
+        <tr><td>7. 人に見せる</td><td>結論の「1 枚に書き出す」(題、決めること、結論、根拠、前提。PDF にできる)。予測の表の CSV。スマホから結果の文を共有</td><td>問い、比べる相手、データの気付き、判定、結論を 1 本の筋で見せるものが無い。ML-Studio を持たない人にはリンクを渡せない</td><td><span class="heat h3">大</span></td><td><div class="tags"><span class="tag">案 D</span></div></td></tr>
+        <tr><td>8. 直して比べる</td><td>前の段階を直すと後ろが「古い」と出る。結果を 2〜6 個選んで違いを比べる</td><td>傘の課題で雨とみなす量を 1 mm から 5 mm に変えるだけでも、書き出しから推論までを手で通し直す。学習のプロジェクトとデータセットは最新の案で上書きされる (実験と結果は残る)</td><td><span class="heat h3">大</span></td><td><div class="tags"><span class="tag">案 C</span><span class="tag">案 E</span></div></td></tr>
+        <tr><td>9. スマホ</td><td>問題の進捗、学習の曲線と停止、結果の要約と共有、写真で推論、終わりの通知</td><td>つなぐまでの準備が重く、起動し直すと QR コードを読み直す。見られるのは要約までで、判断の続きは Mac に戻ってする</td><td><span class="heat h2">中</span></td><td><div class="tags"><span class="tag">案 G</span></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">大きい穴は場面 7 と 8 にあります。どちらも「誰かが納得できる」に直接効くためです。場面 3 で決めていないことが残る問題は各アプリの main で直っていて、ML-Studio に取り込めば届きます。</p>
+</section>
+
+<section class="block" id="index">
+  <div class="prose">
+    <p class="eyebrow">2. 案の一覧</p>
+    <h2>7 つの案</h2>
+    <p>目指すことへの効き目が大きい順に並べました。各案の下に、今の画面とモックを並べています。進める順は、案どうしのつながりも見て「3. 進める順」で組み直しています。</p>
+  </div>
+  <nav class="index" aria-label="案の一覧">
+    <a href="#p-a"><span class="k">案 A</span><span class="t">決めることを段階をまたいで 1 か所に集める</span><span class="s">各段階の中にある決めることを、問題のページで一度に見て答える</span></a>
+    <a href="#p-b"><span class="k">案 B</span><span class="t">結論に効く問いから答える</span><span class="s">結論を左右する 6 つのまとまりを先に。他は既定のまま後で</span></a>
+    <a href="#p-c"><span class="k">案 C</span><span class="t">最後まで流し、判断の所だけ止まる</span><span class="s">段階ごとにボタンを押す手間と待ち時間を消す</span></a>
+    <a href="#p-d"><span class="k">案 D</span><span class="t">結論までの筋を 1 つの報告にする</span><span class="s">問いから結論までを、ML-Studio を持たない人にも渡せる形で</span></a>
+    <a href="#p-e"><span class="k">案 E</span><span class="t">案を並べて回し、比べて選ぶ</span><span class="s">変える所だけを指定し、案ごとに分けて残す</span></a>
+    <a href="#p-f"><span class="k">案 F</span><span class="t">決めた見直しの頻度で回り続ける</span><span class="s">データの取り先を覚え、結論が変わったら知らせる</span></a>
+    <a href="#p-g"><span class="k">案 G</span><span class="t">スマホで判断の続きをする</span><span class="s">決めることと結論がスマホに届き、その場で答えられる</span></a>
+  </nav>
+</section>
+
+<!-- 案 A -->
+<section class="proposal" id="p-a">
+  <div class="head">
+    <span class="k">案 A ・ 場面 2〜6</span>
+    <h2>決めることを段階をまたいで 1 か所に集める</h2>
+    <div class="meta"><span class="chip">案内を信じられる</span><span class="chip size">大きさ: 中 (ML-Studio の約束と 5 つのアプリ)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>決めることは、今も各段階の中にはある。データの分析は「決めてほしいこと」の一覧を持ち、残る間は段階を済みにしない (各アプリの main には入ったが、ML-Studio にはまだ取り込まれていない)</li>
+      <li>ただし置き場所と形が段階ごとに違う。問題の設定は問いの横の「見直す」、データの分析は前処理のタブの一覧、学習・評価は判定の色と「直し方を見る」、推論は「承知の上で結論を見る」</li>
+      <li>問題のページで見えるのは段階ごとの状態と短い文だけ。何が残っているかは、各段階を開いて探す</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>データの分析の「決めてほしいこと」の形 (何を、なぜ、勧める選択肢) を ML-Studio の約束にし、全ての段階が進捗の応答で返す</li>
+      <li>ML-Studio は全ての段階から集めて、問題のページに 1 つの一覧で出す。勧める選択肢ならその場で答えられ、詳しく見たい時だけ段階を開く</li>
+      <li>自動でしたことも一覧で残し、後から「なぜこうなったか」をたどれるようにする (案 D の報告の材料にもなる)</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="images/fathom-guide-decisions.jpg" alt="データの分析の決めてほしいことの 1 件。列 cancel_reason_code は目的変数とほぼ同じです、の説明と、削除する、残す、のボタン" loading="lazy"></div>
+      <div class="shot"><img src="images/studio-problem.png" alt="問題の設定の画面。データが 80 行と少ないことに見直すの印が付いている" loading="lazy"></div>
+      <p class="cap">上: データの分析の前処理のタブにある「決めてほしいこと」の 1 件。下: 問題の設定では、同じような気付きが問いの横の「見直す」として出る (「データが 80 行と少なく…」)。どちらも、その段階を開かないと見えない。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="mock" role="img" aria-label="問題のページに決めることを集めたモック">
+        <div class="m-bar"><span class="m-logo">ML-Studio</span><span class="m-select">解約の引き止め ▾</span>
+          <span class="m-stages"><span class="m-stage done"><i></i>問題の設定</span><span class="m-stage stale"><i></i>データの分析</span><span class="m-stage"><i></i>モデル</span><span class="m-stage"><i></i>学習・評価</span><span class="m-stage"><i></i>推論</span></span></div>
+        <div class="m-next"><b>次にすること</b><span>決めることが 3 件あります。</span><span class="m-btn blue">上から答える</span></div>
+        <div class="m-body">
+          <div class="m-card">
+            <div class="m-row"><h5>この問題で決めること</h5><span class="m-pill amber">残り 3 件</span></div>
+            <ul class="m-list">
+              <li><span class="m-badge">データの分析</span><span><b>列 cancel_reason_code は目的変数とほぼ同じです</b><br><span class="m-muted">予測の時に手に入らないなら削除します。勧める: 削除する</span></span><span class="m-btn ghost">削除する</span></li>
+              <li><span class="m-badge">問題の設定</span><span><b>データが 80 行と少なく、学べることは限られます</b><br><span class="m-muted">今のやり方やルールで足りないかも考えます</span></span><span class="m-btn ghost">このまま進む</span></li>
+              <li><span class="m-badge">学習・評価</span><span><b>比べる相手と差があるとは言えません</b><br><span class="m-muted">データを増やすか、承知の上で推論へ進むかを決めます</span></span><span class="m-btn ghost">選ぶ</span></li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <div class="m-row"><h5>自動でしたこと</h5><span class="m-pill gray">6 件</span></div>
+            <span class="m-muted">member_id を ID らしい列として削除 ・ plan をワンホットエンコード ・ 数の列を標準化 ・ …</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap">各段階の決めることを、問題のページの 1 つの一覧に集める。どの段階のことかを印で示し、勧める選択肢ならその場で答えられる。文は今の画面に出ている気付きを元にした。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 案 B -->
+<section class="proposal" id="p-b">
+  <div class="head">
+    <span class="k">案 B ・ 場面 2</span>
+    <h2>結論に効く問いから答える</h2>
+    <div class="meta"><span class="chip">最初の結論まで速く</span><span class="chip size">大きさ: 小〜中 (ML-Quest と ML-Pathfinder)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>問いには「必須」「任意」の印があり、任意の問いは飛ばせる。ただ、どの答えが結論を左右するかの印は無い</li>
+      <li>傘の課題では問いが 51 出る。チュートリアルの 3 章は、結論を左右する答えを 6 つのまとまり (決める時点、何を当てるか、比べる相手、段の境目、損得、指標。合わせて 18 問ほど) と教えるが、画面ではそれが分からない</li>
+      <li>まだ答えていない問いも書き出すときに「直すところ」と呼ばれ、怒られているように読める (ML-Pathfinder の TODO の高)</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>どの問いが結論に効くかは、問いの持ち主の ML-Quest が知っている。問いごとに「結論に効く」の印と、どのまとまりに属するかを返す</li>
+      <li>画面は効くまとまりを先に出し、まとまりごとの進みを見せる。他の問いは既定の答えで進め、「後で見直せる」に置く</li>
+      <li>効く問いだけで一度最後まで通し、結論を見てから残りを詰める</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="images/studio-problem.png" alt="問題の設定の画面。左に 10 の節が並び、中央の問いに必須と任意の印が付く" loading="lazy"></div>
+      <p class="cap">問題の設定の画面。左に 10 の節、問いには「必須」「任意」の印が付く。結論に効くかどうかは分からない。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="mock" role="img" aria-label="結論に効く問いのまとまりを先に出すモック">
+        <div class="m-bar"><span class="m-logo">ML-Studio</span><span class="m-select">傘を持っていくか ▾</span>
+          <span class="m-stages"><span class="m-stage now"><i></i>問題の設定</span><span class="m-stage"><i></i>データの分析</span><span class="m-stage"><i></i>モデル</span><span class="m-stage"><i></i>学習・評価</span><span class="m-stage"><i></i>推論</span></span></div>
+        <div class="m-next"><b>次にすること</b><span>結論に効くまとまりは残り 2 つです。答えると最後まで試せます。</span></div>
+        <div class="m-body">
+          <div class="m-card">
+            <div class="m-row"><h5>結論に効く答え</h5><span class="m-pill amber">4 / 6</span></div>
+            <ul class="m-list">
+              <li><span class="m-num">✓</span><span>決める時点 <span class="m-muted">— 前日の夜 (4 問)</span></span><span class="m-pill green">答えた</span></li>
+              <li><span class="m-num">✓</span><span>何を当てるか <span class="m-muted">— 1 mm 以上の雨 (5 問)</span></span><span class="m-pill green">答えた</span></li>
+              <li><span class="m-num">✓</span><span>比べる相手 <span class="m-muted">— 前日の天気予報 (2 問)</span></span><span class="m-pill green">答えた</span></li>
+              <li><span class="m-num">✓</span><span>段の境目 <span class="m-muted">— 天気の予測と傘の判断 (1 問)</span></span><span class="m-pill green">答えた</span></li>
+              <li><span class="m-num">5</span><span><b>損得</b> <span class="m-muted">(5 問のうち 2 問)</span></span><span class="m-btn ghost">答える</span></li>
+              <li><span class="m-num">6</span><span><b>指標</b> <span class="m-muted">(1 問)</span></span><span class="m-btn ghost">答える</span></li>
+            </ul>
+          </div>
+          <div class="m-card">
+            <div class="m-row"><h5>後で見直せる問い</h5><span class="m-pill gray">既定のまま</span></div>
+            <span class="m-muted">運用、学習のときに見る値など。既定の答えで進めて、結論を見てから詰められます。</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap">結論を左右する 6 つのまとまりを先に出し、まとまりごとの進みを見せる。まとまりと問いの数はチュートリアルの 3 章のもの。答えの中身は例。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 案 C -->
+<section class="proposal" id="p-c">
+  <div class="head">
+    <span class="k">案 C ・ 場面 3〜6、8</span>
+    <h2>最後まで流し、判断の所だけ止まる</h2>
+    <div class="meta"><span class="chip">待ち時間とボタンを押す手間を消す</span><span class="chip size">大きさ: 中〜大 (ML-Studio の流れの案内)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>書き出しから推論まで、段階ごとにボタンを押して進む。段に分けた問題では、段の数だけこれを繰り返す</li>
+      <li>初めての学習は環境づくりに数分かかり、その間は画面の前で待つ</li>
+      <li>チュートリアルでは、データの分析で「先に『レシピを保存』を押してから」書き出すなど、順番の決まりを覚えておく必要がある</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>「最後まで流す」を 1 つ足す。各段階が自動でできることを順に進め、案 A の決めることが出たら止まって知らせる</li>
+      <li>流れている間は画面を離れてよい。終わりと止まった所は、Mac とスマホの両方に知らせる</li>
+      <li>段に分けた問題は、全ての段を 1 回で流す</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="mock" role="img" aria-label="今の手順の流れ">
+        <div class="m-body">
+          <div class="m-card">
+            <h5>今の手順 (傘の課題、2 段)</h5>
+            <div class="m-steps">
+              <div><span>問題の設定で「書き出して次の段階へ」</span></div>
+              <div><span>データの分析で「レシピを保存」してから書き出す</span></div>
+              <div><span>モデルで「入力と出力を作る」「この場所に保存」</span></div>
+              <div><span>学習・評価で「学習を開始」し、環境づくりと学習を待つ</span></div>
+              <div><span>2 段目も同じことを繰り返す</span></div>
+              <div><span>推論で「段をつないで推論する」</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">チュートリアルと操作ガイドの手順を並べたもの。どの段階でも同じ順でボタンを押して進み、待つ間も画面の前にいる。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="mock" role="img" aria-label="最後まで流す画面のモック">
+        <div class="m-bar"><span class="m-logo">ML-Studio</span><span class="m-select">傘を持っていくか ▾</span></div>
+        <div class="m-next"><b>次にすること</b><span>データの分析で決めることが 1 件あり、止まっています。</span><span class="m-btn blue">答える</span></div>
+        <div class="m-body">
+          <div class="m-card">
+            <div class="m-row"><h5>最後まで流す</h5><span class="m-muted">12:40 に開始 ・ 残り 8 分ほど</span></div>
+            <div class="m-muted" style="font-size:11px">1 段目 天気の予測</div>
+            <div class="m-flow"><div class="ok">問題の設定<br>済み</div><div class="ok">データ<br>済み</div><div class="ok">モデル<br>済み</div><div class="run">学習<br>14 / 30</div><div>推論</div></div>
+            <div class="m-muted" style="font-size:11px">2 段目 傘が要るか</div>
+            <div class="m-flow"><div class="ok">問題の設定<br>済み</div><div class="stop">データ<br>決めること 1</div><div>モデル</div><div>学習</div><div>推論</div></div>
+          </div>
+          <div class="m-card">
+            <div class="m-row"><span>終わったら知らせる</span><span><span class="m-pill green">Mac</span> <span class="m-pill green">スマホ</span></span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">全ての段と段階を 1 回で流す。判断が要る所だけで止まり、そこへ案内する。待つ間は画面を離れられる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 案 D -->
+<section class="proposal" id="p-d">
+  <div class="head">
+    <span class="k">案 D ・ 場面 7</span>
+    <h2>結論までの筋を 1 つの報告にする</h2>
+    <div class="meta"><span class="chip">誰かが納得できる</span><span class="chip size">大きさ: 中 (ML-Studio が各段階の記録を集める)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>アプリが作れる資料は、結論の画面の「1 枚に書き出す」(題、決めること、結論、根拠、前提) と CSV</li>
+      <li>「どんな問いを立て、何と比べ、どのデータで、どう確かめたか」は、問題の設定、データの分析、学習・評価、推論に分かれている。見せる人がつなぎ合わせる</li>
+      <li>ML-Studio は既定では手元の Mac でだけ待ち受ける。持っていない相手に画面を見せるには、その場で画面を見せるしかない</li>
+      <li>段階をまたいでまとめる項目は、どの TODO にも無い</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>結果の画面から「報告を作る」で、問い → 比べる相手 → データの気付き → 学習の判定 → 結論 → 前提 を 1 本の筋にまとめる</li>
+      <li>各段階はすでに記録を持っているので、ML-Studio はそれを集めて並べるだけ。新しく入力させない</li>
+      <li>1 つの HTML ファイルとして書き出し、メールやチャットで渡せる。開くのに ML-Studio は要らない</li>
+      <li>報告の末尾に、再現に要るもの (データの版、レシピ、モデルの定義、実験) を並べる</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="images/studio-infer.png" alt="推論の結果の画面。結論の 1 文と、なぜ当てにできないか、決めた前提が並ぶ" loading="lazy"></div>
+      <p class="cap">推論の結果の画面。結論、理由、前提はここにあり、「1 枚に書き出す」もできる。問いの立て方やデータの気付きは別の段階の画面にある。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="mock" role="img" aria-label="結論までの報告のモック">
+        <div class="m-body">
+          <div class="m-card">
+            <span class="m-muted">報告 ・ 解約の引き止め</span>
+            <div class="m-big">12 件のうち 7 件に引き止めの連絡をする</div>
+            <span><span class="m-pill amber">注意</span> <span class="m-muted">比べる相手と差があるとは、まだ言えません</span></span>
+          </div>
+          <div class="m-split">
+            <div class="m-side">
+              <div class="on">1 何を決めたか</div><div>2 何と比べたか</div><div>3 データ</div><div>4 学習の判定</div><div>5 結論と前提</div><div>6 再現に要るもの</div>
+            </div>
+            <div class="m-card">
+              <h5>2 何と比べたか</h5>
+              <span>今のやり方: 解約の申し出があった会員だけに連絡する</span>
+              <table class="m-table">
+                <tr><th></th><th>当たった割合</th><th>見込みの得</th></tr>
+                <tr class="best"><td>このモデル</td><td class="n">91.7%</td><td class="n">3,393</td></tr>
+                <tr><td>今のやり方</td><td class="n">75.0%</td><td class="n">1,120</td></tr>
+              </table>
+              <span class="m-muted">確かめた件数は 12 件。差を言うには少ない。</span>
+            </div>
+          </div>
+          <div class="m-row"><span class="m-muted">ML-Studio を持たない人にも開けます</span><span class="m-btn">HTML で書き出す</span></div>
+        </div>
+      </div>
+      <p class="cap">各段階の記録をつないだ 1 本の報告。このモデルの数字は今の結果の画面から取り、今のやり方の数字は例。相手は ML-Studio が無くても開ける。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 案 E -->
+<section class="proposal" id="p-e">
+  <div class="head">
+    <span class="k">案 E ・ 場面 8</span>
+    <h2>案を並べて回し、比べて選ぶ</h2>
+    <div class="meta"><span class="chip">今のやり方や別の案と比べる</span><span class="chip size">大きさ: 大 (保存場所の決まりから変える)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>傘の決め方を 1 mm から 5 mm に変えるだけでも、読み方を変え、「上書きする」に印を付けて書き出し、レシピを保存し、学習し、推論し、名前を付け、比べる (チュートリアルの 6 章)</li>
+      <li>案は同じ学習のプロジェクトに上書きする。前の案の実験と結果は残るが、学習のプロジェクトとデータセットは最新の案の分になる。前の案を開き直すには、実験から「この設定で再実行」する</li>
+      <li>試せる変え方 (年数、地点、項目、段の分け方) はチュートリアルに表があるが、1 つずつ手で回す</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>「案」を 1 つの単位にする。案は元の案からの違い (変えた答え) だけを持ち、学習のプロジェクトは案ごとに分けて残す</li>
+      <li>変える所を選ぶと、案 C の「最後まで流す」でその案を回す。複数の案を順に回せる</li>
+      <li>案の比べは 1 つの表に並べる。目的変数の作り方が違う案どうしは、損を同じ物差しで並べられない。そのため今の決まりのとおり、比べる相手 (今のやり方) との損の差で並べる。選んだ案を報告 (案 D) に使う</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="images/provide-reconclude.png" alt="推論の結果の画面の下の、結論の決め直しの欄" loading="lazy"></div>
+      <p class="cap">今は 1 つの結果の中で、信頼度の下限などを変えて結論を出し直せる。目的変数の定義やデータを変える案は、全ての段階を手で通し直し、結果を 2〜6 個選んで比べる。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="mock" role="img" aria-label="案の比べのモック">
+        <div class="m-bar"><span class="m-logo">ML-Studio</span><span class="m-select">傘を持っていくか ▾</span></div>
+        <div class="m-body">
+          <div class="m-card">
+            <div class="m-row"><h5>案</h5><span class="m-btn ghost">＋ 案を足す</span></div>
+            <div class="m-scroll"><table class="m-table">
+              <tr><th>案</th><th>変えた所</th><th>状態</th><th>今のやり方より減った損</th><th>判定</th></tr>
+              <tr><td>元の案</td><td class="m-muted">—</td><td><span class="m-pill green">済み</span></td><td class="n">20%</td><td><span class="m-pill green">良い</span></td></tr>
+              <tr class="best"><td>5 mm</td><td>雨とは 5 mm から</td><td><span class="m-pill green">済み</span></td><td class="n">31%</td><td><span class="m-pill green">良い</span></td></tr>
+              <tr><td>10 年分</td><td>学習の期間 5 年 → 10 年</td><td><span class="m-pill amber">学習中</span></td><td class="n">—</td><td>—</td></tr>
+              <tr><td>今のやり方</td><td>前日の天気予報だけで決める</td><td><span class="m-pill gray">比べる相手</span></td><td class="n">0%</td><td>—</td></tr>
+            </table></div>
+            <span class="m-muted">各案の損を、同じ案の中で今のやり方と比べた差です。案どうしの損の数は並べません。</span>
+          </div>
+          <div class="m-card">
+            <h5>案を足す</h5>
+            <span>元にする案: <b>元の案</b> ・ 変える答え: <b>雨とは何 mm からですか</b> → <b>10 mm</b></span>
+            <div class="m-row"><span class="m-muted">学習のプロジェクトは案ごとに分けて残します</span><span class="m-btn">この案を最後まで流す</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">変える答えだけを選んで案を足し、最後まで流す。案は消えずに並び、同じ物差しで比べられる。数字は例。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 案 F -->
+<section class="proposal" id="p-f">
+  <div class="head">
+    <span class="k">案 F ・ 場面 6</span>
+    <h2>決めた見直しの頻度で回り続ける</h2>
+    <div class="meta"><span class="chip">結論を使い続ける</span><span class="chip size">大きさ: 中 (ML-Provide と ML-Studio)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>推論するデータは毎回自分で取ってくる。傘の例では直近の期間を気象庁のページで落とし直して選ぶ</li>
+      <li>問題の設定の「運用」の節で「月に 1 回見直す」と答えても、それを受けて動くものは無い</li>
+      <li>結論が当てにできるかを決めるには、答えの分かっている直近の期間を混ぜる必要がある。それを知らないと「確認できない」の注意のまま終わる</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>推論するデータの取り先 (フォルダ、ファイルの名前の決まり) を覚え、運用の節の頻度で推論し直す</li>
+      <li>答えが分かった期間は自動で答え合わせに回し、当てにできるかを更新する</li>
+      <li>結論が前回から変わったとき、当てにできなくなったときだけ知らせる</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="mock" role="img" aria-label="今の推論のし直しの手順">
+        <div class="m-body"><div class="m-card">
+          <h5>今の推論のし直し (傘の課題)</h5>
+          <div class="m-steps">
+            <div><span>気象庁のページで地点、項目、期間を選び直してデータを落とす</span></div>
+            <div><span>落ちたファイルの名前をすぐ変える</span></div>
+            <div><span>推論の段階で、推論するデータとして選ぶ</span></div>
+            <div><span>結論を読み、前回の結論と自分で見比べる</span></div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap">チュートリアルの 2 章と 5 章の手順を並べたもの。見直しのたびに同じ手順を繰り返す。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="mock" role="img" aria-label="運用のカードのモック">
+        <div class="m-bar"><span class="m-logo">ML-Studio</span><span class="m-select">傘を持っていくか ▾</span></div>
+        <div class="m-body">
+          <div class="m-card">
+            <div class="m-row"><h5>運用</h5><span class="m-pill green">回っています</span></div>
+            <table class="m-table">
+              <tr><th>推論するデータ</th><td>決めたフォルダの一番新しい CSV</td></tr>
+              <tr><th>見直す頻度</th><td>毎朝 6:00 (問題の設定の「運用」の答え)</td></tr>
+              <tr><th>答え合わせ</th><td>答えの出た日を自動で数える。直近 30 日で当たった割合 88%</td></tr>
+              <tr><th>知らせる時</th><td>結論が前日と変わった時、当てにできなくなった時</td></tr>
+            </table>
+          </div>
+          <div class="m-card">
+            <div class="m-row"><span><b>今朝の結論</b> 傘を持っていく</span><span class="m-pill amber">昨日から変わった</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">決めた頻度で推論し直し、答え合わせも続ける。変わった時だけ知らせる。数字と場所は例。データを自動で取りに行くのは扱いが広いので、まずは決めた場所に置いたファイルを読む形にする。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 案 G -->
+<section class="proposal" id="p-g">
+  <div class="head">
+    <span class="k">案 G ・ 場面 1、9</span>
+    <h2>スマホで判断の続きをする</h2>
+    <div class="meta"><span class="chip">外出先でも止まらない</span><span class="chip size">大きさ: 中 (ML-Mobile と ML-Studio のスマホ用の API)</span></div>
+  </div>
+  <div class="why">
+    <div><h4>今の困りごと</h4><ul>
+      <li>スマホでできるのは、進捗を見る、学習を止める、同じ設定でやり直す、結果の要約を見て共有する、写真で推論する、まで。前提を動かすこと、案を選ぶこと、決めることに答えることは、Mac に戻ってする</li>
+      <li>つなぐまでに、Tailscale を入れる、ホスト名を調べる、起動の引数を足す、5 分で切れる QR コードを読む、と手順が多い。ML-Studio を起動し直すと、全てのスマホが QR コードを読み直す</li>
+      <li>Release の APK がまだ無く、手元でビルドして入れる</li>
+    </ul></div>
+    <div><h4>変えること</h4><ul>
+      <li>案 A の決めることと、案 C で止まった所をスマホに知らせ、その場で答えられるようにする (既定の案を選ぶか、Mac で後にする)</li>
+      <li>結論の画面に前提のスライダーを出し、案 E の案の比べから 1 つを選べるようにする</li>
+      <li>一度つないだスマホは、ML-Studio を起動し直してもつながったままにする</li>
+    </ul></div>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="phones">
+        <div class="shot"><img src="images/mobile-problems_light.png" alt="スマホの問題の一覧と進捗の画面。段階ごとの状態が並ぶ" loading="lazy"></div>
+        <div class="shot"><img src="images/mobile-result_detail_light.png" alt="スマホの結果の詳細の画面。結論となぜ当てにできないかが出る" loading="lazy"></div>
+      </div>
+      <p class="cap">問題の一覧と進捗 (左)、結果の詳細 (右)。ML-Mobile の画面のテストの画像で、少し前の版 (「損失の曲線」の語が残る)。状態と結論は読めるが、ここから何かを決めることはできない。</p>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="phone-row">
+        <div class="phone" role="img" aria-label="スマホの通知と決めることのモック">
+          <div class="p-notice"><small>ML-Studio ・ 今</small><b>論文の分類: 止まっています</b><span>データの分析で決めることが 1 件あります</span></div>
+          <h6>決めること</h6>
+          <div class="p-card sel"><b>年の列は答えを漏らしていませんか</b><span>2023 年以降は全て同じクラスです。</span><span class="p-btn">年の列を外して続ける</span><span class="p-btn ghost">Mac で後で見る</span></div>
+          <div class="p-tabs"><span class="on">決めること</span><span>学習</span><span>結果</span><span>写真</span></div>
+        </div>
+        <div class="phone" role="img" aria-label="スマホで前提を変えて試すモック">
+          <h6>結果の詳細</h6>
+          <div class="p-card"><span style="font-size:10px;color:#79747e">結論</span><b style="font-size:15px">12 件のうち 7 件に連絡する</b></div>
+          <div class="p-card"><b>前提を変えて試す</b><span>1 件への行動の費用 1,500</span><div class="m-slider"></div><span>→ 9 件に連絡する</span><span class="p-btn">この値を問題に反映する</span></div>
+          <div class="p-tabs"><span>決めること</span><span>学習</span><span class="on">結果</span><span>写真</span></div>
+        </div>
+      </div>
+      <p class="cap">止まった所が通知で届き、既定の案ならその場で答えて流れを再開できる。結論の前提もスマホで動かせる。</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="road">
+  <div class="prose">
+    <p class="eyebrow">3. 進める順</p>
+    <h2>4 つの節目に分ける</h2>
+    <p>案の効き目と、案どうしのつながりで並べました。前の節目が後ろの土台になります。例えば案 E の案の比べは案 C の「最後まで流す」を使い、案 G は案 A の決めることをスマホに届けます。</p>
+  </div>
+  <div class="road">
+    <div class="stage-card">
+      <div class="when"><span>節目 1</span><b>信じて進める</b></div>
+      <div class="body">
+        <ul><li>各アプリの main に入った直し (データの分析で決めていないことの扱い、段階の済みと古い、学習の残り時間と失敗の原因) を ML-Studio に取り込む</li><li>今の TODO に残る案内の食い違い (理由の文と違う案内、起動直後に進みが読めない) を直す</li><li>案 A 決めることを段階をまたいで 1 か所に集める</li><li>案 B 結論に効く問いから答える</li></ul>
+        <p class="done-when"><b>終わりの形:</b> 新しい課題を持ち込んだ人が、チュートリアルを読まずに案内だけで最初の結論まで着く。途中で決めたことを全て言える。</p>
+      </div>
+    </div>
+    <div class="stage-card">
+      <div class="when"><span>節目 2</span><b>人に見せる</b></div>
+      <div class="body">
+        <ul><li>案 D 結論までの筋を 1 つの報告にする</li><li>報告の末尾の「再現に要るもの」から、同じ結論を出し直せることを確かめる</li></ul>
+        <p class="done-when"><b>終わりの形:</b> ML-Studio を持たない相手に報告を 1 つ渡せば、問いから結論までの筋が伝わる。</p>
+      </div>
+    </div>
+    <div class="stage-card">
+      <div class="when"><span>節目 3</span><b>比べて選ぶ</b></div>
+      <div class="body">
+        <ul><li>案 C 最後まで流し、判断の所だけ止まる</li><li>案 E 案を並べて回し、比べて選ぶ</li></ul>
+        <p class="done-when"><b>終わりの形:</b> 「5 mm なら」「10 年分なら」を、答えを 1 つ変えるだけで試せる。今のやり方と並べて、どの案がよいかを 1 つの表で言える。</p>
+      </div>
+    </div>
+    <div class="stage-card">
+      <div class="when"><span>節目 4</span><b>使い続ける</b></div>
+      <div class="body">
+        <ul><li>案 F 決めた見直しの頻度で回り続ける</li><li>案 G スマホで判断の続きをする</li><li>導入とスマホとつなぐ手順を軽くする</li></ul>
+        <p class="done-when"><b>終わりの形:</b> 一度作った問題が、決めた頻度で結論を出し続け、変わった時だけスマホに届く。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="base">
+  <div class="prose">
+    <p class="eyebrow">4. 土台</p>
+    <h2>画面には出ないが、先に要るもの</h2>
+    <p>どの案も、段階どうしの約束が 1 か所で決まっていることを前提にします。今すでに動いているものもあります。</p>
+  </div>
+  <div class="foundation">
+    <div><b>呼び方を 1 か所に置く</b><span>タスク、前処理の手順、分割などの日本語の名前を、値を決めている所が 1 つだけ持つ (ML-Studio の Issue #255 で方針が決まっている)。案 A と案 D は、段階をまたいで同じ呼び方が出ることが前提になる。</span></div>
+    <div><b>各アプリの直しを早く ML-Studio に届ける</b><span>ML-Studio が持つ 5 つのアプリは、各アプリの main より古いことがある。ユーザーが触るのは ML-Studio なので、直しは取り込むまで届かない。取り込みの間を短くするほど、案の効き目が早く確かめられる。</span></div>
+    <div><b>「済み」「古い」を正しく出す</b><span>段階どうしの約束 (R13) は段階ごとの条件と決めていないことの扱いを持ち、各アプリの main はこの約束に合っている。案 A の決めることと、案 E の案ごとの状態は、この約束の上に乗る。</span></div>
+    <div><b>案と学習のプロジェクトの保存場所</b><span>今は 1 つの問題に 1 つの学習のプロジェクト。案 E では、案ごとに分けて残す形を ML-Studio の設計で先に決める。</span></div>
+  </div>
+</section>
+
+<section class="block" id="ask">
+  <div class="prose">
+    <p class="eyebrow">5. すり合わせたいこと</p>
+    <h2>決めていただきたいこと</h2>
+  </div>
+  <div class="questions">
+    <div><b>節目の順は、1 信じて進める → 2 人に見せる → 3 比べて選ぶ、でよいか</b><span>勧める理由: 今のチュートリアルは案内が正しいことを前提にしているので、1 を先に固める。その一部は各アプリでもう直っていて、取り込むだけで届く。2 は各段階の記録を集めるだけで作れ、「誰かが納得できる」に一番早く効く。3 は保存場所から変えるので重い。</span></div>
+    <div><b>報告 (案 D) を渡す相手として、まず誰を考えるか</b><span>上司や顧客なら結論と前提を先に、教授やゼミなら比べ方と再現を厚くする。中身は同じで、並べ方が変わる。</span></div>
+    <div><b>案 F でデータを自動で取りに行くところまで考えるか</b><span>勧める形: まずは決めた場所に置いたファイルを読むだけにする。取りに行く先 (気象庁、社内のデータベースなど) は課題ごとに違い、扱いが広いため。</span></div>
+  </div>
+</section>
+
+<footer>
+  <span>今の到達点は、各リポジトリの README、操作ガイド、設計、TODO.md、ML-Studio のチュートリアルから調べた。今の画面は各リポジトリの docs/images と ML-Mobile の画面のテストの画像から写した。</span>
+  <span>TO-BE のモックは全て案で、数字は例です。今のアプリにこの画面はありません。</span>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>画面のデザインの改善案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 読み物の 1 段組み. 画面ごとに「AS-IS の写真と問題」と「TO-BE のモック」を左右に並べ, 狭い画面では縦に積む */
+:root {
+  --bg: #f4f5f7; --paper: #ffffff; --ink: #1a2230; --muted: #5a6575; --line: #dce1e8;
+  --accent: #2b5cc7; --accent-soft: #e4ecfb;
+  --tobe: #127a57; --tobe-soft: #ddf2e9; --asis: #8a5a00; --asis-soft: #fbefd5;
+  --issue: #b4232a; --issue-soft: #fde4e4;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* ML-Studio のモック. 今のアプリに合わせ, テーマに依らず明るく描く */
+  --s-bar: #1f2328; --s-bar-ink: #e6e8eb; --s-bar-muted: #9aa3ae; --s-next: #e6f2fd; --s-next-ink: #0b3d66;
+  --s-bg: #f6f7f9; --s-card: #ffffff; --s-ink: #1f2328; --s-muted: #667085; --s-line: #e4e7ec;
+  --s-blue: #2563eb; --s-green: #16803c; --s-green-soft: #e7f6ec; --s-amber: #a15c00; --s-amber-soft: #fef4dc;
+  --s-red: #c0262d; --s-red-soft: #fde8e8; --s-gray-soft: #eef0f3;
+  /* ML-Mobile のモック (Material 3 の明るい配色) */
+  --m-bg: #fdf7ff; --m-surface: #f7f2fa; --m-card: #f3edf7; --m-ink: #1d1b20; --m-muted: #625b71; --m-line: #e7e0ec;
+  --m-primary: #6750a4; --m-primary-soft: #eaddff; --m-green: #146c2e; --m-green-soft: #d7f5dd;
+  --m-amber: #7a5900; --m-amber-soft: #ffefc6; --m-red: #b3261e; --m-red-soft: #f9dedc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141a; --paper: #171c24; --ink: #e6eaf0; --muted: #a0aab8; --line: #2a323e;
+    --accent: #84a9ff; --accent-soft: #1b2944; --tobe: #5ccfa2; --tobe-soft: #13302a;
+    --asis: #f0c46c; --asis-soft: #392c12; --issue: #ff8f8f; --issue-soft: #3a1c1e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141a; --paper: #171c24; --ink: #e6eaf0; --muted: #a0aab8; --line: #2a323e;
+  --accent: #84a9ff; --accent-soft: #1b2944; --tobe: #5ccfa2; --tobe-soft: #13302a;
+  --asis: #f0c46c; --asis-soft: #392c12; --issue: #ff8f8f; --issue-soft: #3a1c1e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.8; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 80px; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.35; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 900; }
+h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 700; }
+h3 { font-size: 20px; font-weight: 700; }
+h4 { font-size: 14px; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--muted); }
+.lede { font-size: 17px; color: var(--muted); max-width: 66ch; }
+.prose { max-width: 70ch; display: grid; gap: 10px; }
+.note { font-size: 13px; color: var(--muted); }
+code { font-family: var(--font-mono); font-size: .88em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.top { display: grid; gap: 16px; padding-bottom: 28px; }
+section.block { display: grid; gap: 20px; padding-block: 40px; border-top: 1px solid var(--line); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { font-size: 13px; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+.toc a:hover { border-color: var(--accent); }
+.toc .grp { font-family: var(--font-mono); font-size: 12px; color: var(--muted); align-self: center; margin-right: 4px; }
+
+/* 決まり */
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.rule { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.rule .n { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.rule p { font-size: 14px; }
+.sample { background: var(--s-bg); color: var(--s-ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 12.5px; }
+.sample-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sample-row .lbl { font-size: 11px; color: var(--s-muted); min-width: 6.5em; }
+.state-table { overflow-x: auto; }
+.state-table table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.state-table th, .state-table td { border-bottom: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: middle; }
+.state-table th { font-size: 12px; color: var(--muted); }
+
+/* 画面ごと */
+.screen { display: grid; gap: 16px; padding-block: 40px; border-top: 1px solid var(--line); }
+.screen .head { display: grid; gap: 6px; }
+.screen .k { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.screen .goal { font-size: 14px; color: var(--muted); }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; }
+@media (max-width: 900px) { .compare { grid-template-columns: 1fr; } }
+.side { display: grid; gap: 10px; min-width: 0; }
+.label { justify-self: start; font-family: var(--font-mono); font-weight: 600; font-size: 12px; letter-spacing: .08em; border-radius: 6px; padding: 2px 8px; }
+.label.asis { background: var(--asis-soft); color: var(--asis); }
+.label.tobe { background: var(--tobe-soft); color: var(--tobe); }
+.shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.shot img { display: block; width: 100%; height: auto; }
+.shots-phone { display: flex; gap: 10px; flex-wrap: wrap; }
+.shots-phone .shot { width: 240px; max-width: 100%; }
+.issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: i; }
+.issues li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13.5px; line-height: 1.65; }
+.issues li::before { counter-increment: i; content: counter(i); font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--issue); background: var(--issue-soft); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; margin-top: 2px; }
+.fixes { margin: 0; padding-left: 1.2em; font-size: 13.5px; line-height: 1.7; }
+.fixes li + li { margin-top: 3px; }
+.cap { font-size: 12.5px; color: var(--muted); }
+.others { overflow-x: auto; }
+.others table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--line); }
+.others th, .others td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+.others th { font-size: 12px; color: var(--muted); }
+.others td:first-child { font-weight: 700; white-space: nowrap; }
+
+/* ===== ML-Studio のモック ===== */
+.sm { position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--s-bg); color: var(--s-ink); font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 12.5px; line-height: 1.6; }
+.sm::after { content: "案のモック"; position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: #8a93a0; letter-spacing: .08em; }
+.s-bar { display: flex; align-items: center; gap: 10px; background: var(--s-bar); color: var(--s-bar-ink); padding: 8px 12px; flex-wrap: wrap; }
+.s-logo { font-weight: 800; font-size: 14px; }
+.s-pick { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #4b5563; border-radius: 6px; padding: 1px 8px; font-size: 11.5px; }
+.s-pick small { color: var(--s-bar-muted); font-size: 10px; }
+.s-home { font-size: 11px; color: var(--s-bar-muted); padding-right: 10px; border-right: 1px solid #3a4049; }
+.s-steps { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 11px; }
+.s-step { display: inline-flex; align-items: center; gap: 5px; padding: 1px 6px; border-radius: 999px; color: var(--s-bar-ink); position: relative; }
+.s-step .d { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 700; border: 1.5px solid #6b7480; color: #c9ced6; }
+.s-step.done .d { background: #3b424c; border-color: #3b424c; color: #9fe3b4; }
+.s-step.now { background: #3a414b; font-weight: 700; }
+.s-step.now .d { border-color: #fff; color: #fff; }
+.s-step .v { position: absolute; top: -2px; left: 16px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--s-bar); }
+.s-step .v.red { background: #f05252; } .s-step .v.amber { background: #f5b423; }
+.s-arrow { color: #5b636e; font-size: 10px; }
+.s-right { margin-left: auto; display: flex; gap: 10px; color: var(--s-bar-muted); font-size: 11px; }
+.s-next { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; background: var(--s-next); color: var(--s-next-ink); padding: 8px 14px; border-bottom: 1px solid #cfe4f8; }
+.s-next .lb { font-size: 10px; font-weight: 700; color: var(--s-blue); letter-spacing: .04em; }
+.s-next .tt { font-weight: 700; font-size: 13px; }
+.s-next .bd { font-size: 11.5px; grid-column: 1; }
+.s-next .here { font-size: 11px; color: var(--s-muted); white-space: nowrap; }
+.s-body { padding: 14px; display: grid; gap: 12px; }
+.s-layout { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
+.s-layout.wide { grid-template-columns: 120px minmax(0, 1fr) 150px; }
+@media (max-width: 640px) { .s-layout, .s-layout.wide { grid-template-columns: 1fr; } .s-nav { display: none !important; } .s-rail { order: 3; } }
+.s-nav { display: grid; gap: 3px; align-content: start; font-size: 11.5px; }
+.s-nav div { padding: 4px 8px; border-radius: 6px; color: var(--s-muted); }
+.s-nav .on { background: #e3ebfd; color: var(--s-blue); font-weight: 700; }
+.s-main { display: grid; gap: 12px; min-width: 0; }
+.s-rail { display: grid; gap: 10px; align-content: start; font-size: 11.5px; min-width: 0; }
+.s-rail h6 { margin: 0; font-size: 11.5px; }
+.s-rail .m { color: var(--s-muted); }
+.s-hdr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: end; }
+.s-crumb { font-size: 10.5px; color: var(--s-muted); }
+.s-crumb code { font-size: 10px; }
+.s-h1 { font-size: 19px; font-weight: 800; line-height: 1.3; }
+.s-desc { font-size: 11.5px; color: var(--s-muted); grid-column: 1; }
+.s-actions { display: flex; gap: 6px; grid-row: 1 / span 3; grid-column: 2; align-self: center; }
+.s-card { background: var(--s-card); border: 1px solid var(--s-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.s-card.fail { border: 2px solid var(--s-red); }
+.s-card.accent { background: #f3f8ff; border-color: #c9dcfb; }
+.s-card h5 { margin: 0; font-size: 13px; }
+.s-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.s-btn { display: inline-block; border-radius: 6px; padding: 4px 11px; font-weight: 700; font-size: 11.5px; white-space: nowrap; background: var(--s-green); color: #fff; }
+.s-btn.sec { background: #fff; color: var(--s-ink); border: 1px solid #cfd5dd; font-weight: 500; }
+.s-btn.txt { background: transparent; color: var(--s-blue); padding: 4px 4px; font-weight: 500; }
+.s-btn.icon { background: #fff; color: var(--s-ink); border: 1px solid #cfd5dd; font-weight: 500; padding: 4px 8px; }
+.b { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b.good { background: var(--s-green-soft); color: var(--s-green); }
+.b.warn { background: var(--s-amber-soft); color: var(--s-amber); }
+.b.fail { background: var(--s-red-soft); color: var(--s-red); }
+.b.done { background: var(--s-gray-soft); color: #475467; font-weight: 500; }
+.b.done::before { content: "✓"; color: var(--s-green); font-weight: 700; }
+.b.big { font-size: 12.5px; padding: 2px 12px; }
+.s-big { font-size: 15px; font-weight: 800; line-height: 1.4; }
+.s-ref { font-size: 11.5px; color: var(--s-muted); border-top: 1px dashed var(--s-line); padding-top: 6px; }
+.s-ul { margin: 0; padding-left: 1.1em; font-size: 12px; }
+.s-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 520px) { .s-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.s-tile { background: var(--s-bg); border-radius: 8px; padding: 6px 8px; display: grid; }
+.s-tile span { font-size: 10px; color: var(--s-muted); }
+.s-tile b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.s-collapse { display: flex; align-items: center; gap: 10px; background: var(--s-card); border: 1px solid var(--s-line); border-radius: 10px; padding: 9px 14px; font-size: 12px; }
+.s-dots { display: inline-flex; gap: 3px; }
+.s-dots i { width: 9px; height: 9px; border-radius: 50%; background: #c5ccd6; display: inline-block; }
+.s-dots i.g { background: #9bd5ad; } .s-dots i.r { background: var(--s-red); } .s-dots i.a { background: #f5b423; }
+.s-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.s-table th, .s-table td { border-bottom: 1px solid var(--s-line); padding: 6px 6px; text-align: left; vertical-align: middle; }
+.s-table th { color: var(--s-muted); font-weight: 600; font-size: 10.5px; }
+.s-table .n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.s-scroll { overflow-x: auto; }
+.s-tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--s-line); font-size: 11.5px; padding: 0 2px; overflow-x: auto; }
+.s-tabs span { padding: 6px 0; white-space: nowrap; color: var(--s-muted); }
+.s-tabs .on { color: var(--s-ink); font-weight: 700; border-bottom: 2px solid var(--s-ink); }
+.s-path { font-family: var(--font-mono); font-size: 10.5px; color: var(--s-muted); }
+/* 幅 390 の ML-Studio */
+.narrow { width: 300px; max-width: 100%; border: 8px solid #1f2328; border-radius: 26px; overflow: hidden; background: var(--s-bg); position: relative; color: var(--s-ink); font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 11.5px; line-height: 1.55; }
+.narrow::after { content: "案のモック"; position: absolute; right: 10px; bottom: 6px; font-size: 9px; color: #8a93a0; }
+.n-bar { background: var(--s-bar); color: var(--s-bar-ink); padding: 8px 10px; display: grid; gap: 6px; }
+.n-bar .r1, .n-bar .r2 { display: flex; align-items: center; gap: 8px; }
+.n-bar .r1 .s-right { margin-left: auto; }
+.n-bar .s-pick { flex: 1; justify-content: space-between; }
+.n-steps { display: flex; align-items: center; gap: 6px; font-size: 10.5px; }
+.n-steps .s-step { padding: 0; }
+.n-steps .cur { margin-left: 4px; font-weight: 700; }
+.n-next { background: var(--s-next); color: var(--s-next-ink); padding: 8px 10px; display: grid; gap: 6px; }
+.n-next .tt { font-weight: 700; font-size: 12px; }
+.n-body { padding: 10px; display: grid; gap: 10px; }
+
+/* ===== ML-Mobile のモック ===== */
+.ph { position: relative; width: 270px; max-width: 100%; border-radius: 30px; border: 9px solid #1f2328; background: var(--m-bg); color: var(--m-ink); font-family: "Roboto", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 12px; line-height: 1.55; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-height: 520px; }
+.ph-top { display: flex; align-items: center; gap: 8px; padding: 12px 14px 6px; }
+.ph-top .t { font-size: 17px; font-weight: 500; }
+.ph-top .ic { margin-left: auto; color: var(--m-muted); font-size: 14px; }
+.ph-top .back { font-size: 16px; color: var(--m-ink); }
+.ph-body { padding: 4px 12px 14px; display: grid; gap: 8px; align-content: start; }
+.ph-ctx { justify-self: start; display: inline-flex; align-items: center; gap: 5px; background: var(--m-primary-soft); color: #21005d; border-radius: 8px; padding: 2px 10px; font-size: 11px; }
+.ph::after { content: "案のモック"; position: absolute; right: 16px; top: 4px; font-size: 9px; color: #8a93a0; letter-spacing: .08em; }
+.ph-nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--m-surface); border-top: 1px solid var(--m-line); padding: 8px 0 10px; text-align: center; font-size: 10px; color: var(--m-muted); }
+.ph-nav span { display: grid; justify-items: center; gap: 2px; position: relative; }
+.ph-nav i { font-style: normal; width: 44px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; }
+.ph-nav .on { color: var(--m-ink); font-weight: 700; }
+.ph-nav .on i { background: var(--m-primary-soft); }
+.ph-nav .dot::after { content: ""; position: absolute; top: 0; left: 58%; width: 7px; height: 7px; border-radius: 50%; background: var(--m-red); }
+.pc { background: var(--m-card); border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; }
+.pc.sel { background: #fff; outline: 2px solid var(--m-primary); }
+.pc .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.pc .nm { font-size: 13.5px; font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; padding: 1px 8px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.chip.p { background: var(--m-primary-soft); color: #21005d; }
+.chip.g { background: var(--m-green-soft); color: var(--m-green); }
+.chip.a { background: var(--m-amber-soft); color: var(--m-amber); }
+.chip.r { background: var(--m-red-soft); color: var(--m-red); }
+.chip.n { background: #ece6f0; color: var(--m-muted); font-weight: 500; }
+.chip.o { background: transparent; border: 1px solid #cac4d0; color: var(--m-muted); font-weight: 500; }
+.mk { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9px; font-weight: 800; color: #fff; flex: none; }
+.mk.g { background: var(--m-green); } .mk.p { background: var(--m-primary); } .mk.r { background: var(--m-red); } .mk.n { background: #938f99; }
+.mk.a { background: transparent; color: var(--m-amber); width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #e0a100; border-radius: 0; position: relative; }
+.strip { display: grid; grid-template-columns: repeat(5, 1fr); align-items: start; position: relative; padding-top: 2px; }
+.strip::before { content: ""; position: absolute; left: 10%; right: 10%; top: 10px; height: 2px; background: #d6cfe0; }
+.strip span { display: grid; justify-items: center; gap: 2px; font-size: 9.5px; color: var(--m-muted); position: relative; }
+.srow { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 5px 6px; border-radius: 8px; font-size: 11.5px; }
+.srow .why { grid-column: 2 / span 2; font-size: 10.5px; color: var(--m-muted); margin-top: -3px; }
+.srow.hl { background: var(--m-amber-soft); }
+.srow .st { font-size: 11px; font-weight: 600; }
+.pbig { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+.pbig b { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pbig > span { white-space: nowrap; }
+.pc .row .psmall { white-space: nowrap; }
+.pbig span { font-size: 12.5px; font-weight: 600; }
+.pbar { height: 4px; border-radius: 4px; background: #e8def8; overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--m-primary); }
+.psmall { font-size: 10.5px; color: var(--m-muted); }
+.pwarn { color: var(--m-red); font-weight: 600; font-size: 11.5px; }
+.pbtn { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pbtn.f { background: var(--m-primary); color: #fff; }
+.pbtn.o { border: 1px solid #79747e; color: var(--m-primary); }
+.pbtn.danger { border: 1px solid var(--m-red); color: var(--m-red); }
+.pbtn.t { color: var(--m-primary); padding: 3px 4px; }
+.pfilter { display: flex; gap: 6px; align-items: center; overflow: hidden; }
+.pband { background: #e8def8; color: #1d192b; border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.pband b { font-size: 11.5px; }
+.pband small { font-size: 10.5px; grid-column: 1; }
+.pconc { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.pdiv { border-top: 1px solid var(--m-line); }
+.plistrow { display: flex; justify-content: space-between; align-items: center; padding: 8px 2px; font-size: 12px; border-top: 1px solid var(--m-line); }
+.phone-pair { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+footer { padding-top: 36px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">ML-Studio と ML-Mobile ・ 画面のデザインの案</p>
+  <h1>どの画面でも、次にすることが一目で分かる</h1>
+  <p class="lede">今ある機能はそのままに、画面の並べ方、色、文字の強弱、部品の作りだけで、どこまで使いやすくできるかを画面ごとに考えました。今の画面 (AS-IS) とその問題、描き直したモック (TO-BE) を並べています。機能を足さないと直らないものは、最後に分けました。</p>
+  <nav class="toc" aria-label="目次">
+    <span class="grp">決まり</span><a href="#rules">5 つのデザインの決まり</a><a href="#states">状態の表し方</a>
+    <span class="grp">ML-Studio</span><a href="#s1">推論の結論</a><a href="#s2">上部のバー</a><a href="#s3">問題のページ</a><a href="#s4">狭い画面</a><a href="#s5">学習・評価</a><a href="#s-others">他の画面</a>
+    <span class="grp">ML-Mobile</span><a href="#m1">問題の一覧</a><a href="#m2">結果の要約</a><a href="#m3">学習の進捗</a><a href="#m4">結果の詳細</a><a href="#m5">接続できないとき</a><a href="#m-others">他の画面</a>
+    <span class="grp">まとめ</span><a href="#order">進める順</a>
+  </nav>
+</header>
+
+<section class="block" id="rules">
+  <div class="prose">
+    <p class="eyebrow">1. 両方のアプリに通じる決まり</p>
+    <h2>5 つのデザインの決まり</h2>
+    <p>画面ごとの直しの多くは、同じ根から来ています。先にこの 5 つを ML-Studio の設計 (共通の部品) と ML-Mobile の設計に書けば、各画面はそれに合わせて直せます。</p>
+  </div>
+  <div class="rules">
+    <div class="rule">
+      <span class="n">決まり 1</span><h3>塗りの緑は「次に押すボタン」だけ</h3>
+      <p>主なボタンは 1 画面に 1 つ、という決まりは共通の部品にもうあります。ただ、問題の設定の画面では帯のボタンと「データの分析の段階へ」の 2 つが塗りの緑で、決まりが守られていません。緑はほかにも、済みの点、「済み」「答えた」のバッジ、「エラー 0 件」に使われています。問題の設定の画面には、緑のものが 10 個を超えます。今の決まりを守り直したうえで、済みは灰の地に緑のチェックにして、目を引かないようにします。</p>
+      <div class="sample">
+        <div class="sample-row"><span class="lbl">次に押す</span><span class="s-btn">結果を開く</span></div>
+        <div class="sample-row"><span class="lbl">2 番目の操作</span><span class="s-btn sec">学習を起動</span><span class="s-btn txt">問題の設定を開く</span></div>
+        <div class="sample-row"><span class="lbl">済み</span><span class="b done">済み</span><span class="b done">回答済み</span><span class="b done">エラー 0 件</span></div>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="n">決まり 2</span><h3>「進み」と「良し悪し」を別の形で見せる</h3>
+      <p>作業が済んだか (進み) と、出た結果が使えるか (良し悪し) は別のことです。今はどちらも緑で表されています。そのため、推論の結果が失敗でも、段階の並びは 5 つとも緑に見えます。進みの 6 つの状態 (済み、実行中、古い、前提が不足、未着手、不要) は形で見分け、色は控えめにします。良し悪しは緑、黄、赤の印と文字で表します。点を重ねるときも、読み上げと文字のヒントで「最新の結果: 失敗」と伝えます (色だけにしない決まりのため)。</p>
+      <div class="sample">
+        <div class="sample-row"><span class="lbl">進み (形)</span><span style="font-size:11.5px">✓ 済み ・ ◐ 実行中 ・ ↻ 古い ・ ⊘ 前提が不足 ・ ④ 未着手 ・ – 不要</span></div>
+        <div class="sample-row"><span class="lbl">良し悪し</span><span class="b good">この結果: 良い</span><span class="b warn">この結果: 注意</span><span class="b fail">この結果: 失敗</span></div>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="n">決まり 3</span><h3>良し悪しのバッジは短い 1 つの形</h3>
+      <p>同じ判定が、画面によって「比べる相手と差があるとは言えません」(長い文のバッジ) や「学習の評価: 注意」として出ます。バッジは「何の: 良い / 注意 / 失敗」の形にそろえ、理由の文はバッジの外の普通の文字で添えます。</p>
+      <div class="sample">
+        <div class="sample-row"><span class="lbl">今</span><span class="b warn">比べる相手と差があるとは言えません</span></div>
+        <div class="sample-row"><span class="lbl">直した形</span><span class="b warn">学習の評価: 注意</span><span style="font-size:11.5px;color:#667085">比べる相手と差があるとは言えません</span></div>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="n">決まり 4</span><h3>開発者向けの値は畳む</h3>
+      <p>保存場所の長いパス、実験や問題の識別子、秒まである時刻が、判断の前に目に入っています。パスは末尾の 2〜3 区切りだけを出し、全体はホバーとコピーのボタンで出します。見出しには名前を出し、識別子は小さく添えます。時刻は ML-Studio では「2026-12-12 01:19」の 1 つの形にそろえます (今は 5 通り)。幅の狭い ML-Mobile は「12/1 09:30」の短い形のままにします。</p>
+      <div class="sample">
+        <div class="sample-row"><span class="lbl">今</span><span class="s-path">~/ml-projects/解約の引き止め/outputs/dataset</span></div>
+        <div class="sample-row"><span class="lbl">直した形</span><span class="s-path">…/解約の引き止め/outputs/dataset ⧉</span></div>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="n">決まり 5</span><h3>狭い画面では、上の帯を 200px 以内に</h3>
+      <p>ML-Studio を幅 390 で開くと、上部のバーと次にすることの帯だけで 330〜380px (画面の 4 割強) を取ります。ML-Mobile も、大きな題と説明の 2 行で、画面の頭の 4 分の 1 を使います。段階の並びは番号の 1 行に、説明は中身が無いときだけに出します。</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="states">
+  <div class="prose">
+    <p class="eyebrow">2. 状態の表し方</p>
+    <h2>両方のアプリで同じ 5 つの意味にそろえる</h2>
+    <p>ML-Mobile では、段階の状態 (済み、古い、前提が不足など) も学習の状態 (実行中、失敗など) も、同じ黒の文字で並んでいます。失敗した学習が、文字を読まないと目に入りません。一方、結果の判定にはもう緑、黄、赤の印があります。この印を全ての状態に広げます。形、色、文字の 3 つを組にするので、色の見分けにくい人にも伝わります。印の色は今の判定の色を使い、足すのは行の地に使う薄い黄と薄い赤だけです。</p>
+  </div>
+  <div class="state-table">
+    <table>
+      <thead><tr><th>意味</th><th>印</th><th>当てはめる状態 (今の語のまま)</th></tr></thead>
+      <tbody>
+        <tr><td>済んだ、良い</td><td><span class="b good">✓ 緑</span></td><td>済み、完了、上回る、この結果: 良い</td></tr>
+        <tr><td>動いている</td><td><span class="b" style="background:#eaddff;color:#21005d">● 主色</span></td><td>実行中、後の処理中、未完了</td></tr>
+        <tr><td>手を入れる、注意</td><td><span class="b warn">▲ 黄</span></td><td>古い、中断、差なし、この結果: 注意、損失が下がっていない (学習中の警告)</td></tr>
+        <tr><td>止まっている、悪い</td><td><span class="b fail">✕ 赤</span></td><td>前提が不足、失敗、下回る、この結果: 失敗</td></tr>
+        <tr><td>関係しない、分からない</td><td><span class="b done" style="font-weight:600">— 灰</span></td><td>未着手、不要、不明、判定できない</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">ML-Studio の「済み」のバッジは、決まり 1 のとおり灰の地に緑のチェックにします。済みは「もう見なくてよい」印なので、目を引かない方が合うためです。</p>
+</section>
+
+<!-- ===== ML-Studio ===== -->
+
+<section class="screen" id="s1">
+  <div class="head">
+    <span class="k">ML-Studio ・ 1 ・ いちばん効く</span>
+    <h2>推論の結論の画面</h2>
+    <p class="goal">使う人がしたいこと: 出た結論が当てになるかを確かめる。当てになればそれで決め、ならなければ次に何を直すかを知る。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="../images/studio-now-09-infer-conclusion-1440.png" alt="今の推論の結論の画面。小さな赤のバッジの下に、当てにならない結論が大きな太字で出ている" loading="lazy"></div>
+      <ol class="issues">
+        <li><span>「この結果: 失敗」は 13px の小さなバッジ。なのに当てにならない結論「12 件のうち 12 件を選ぶ。」が 28px の太字で、画面で一番目立つ</span></li>
+        <li><span>結論と「なぜ当てにできないか」の間に「1 枚に書き出す」がある。理由より先に、書き出す操作が目に入る (失敗のときの書き出しは結論の文を書かず、ラベルと理由だけになる)</span></li>
+        <li><span>一番上に「推論に使わなかった列」の 2 行がある。「このままで問題ありません」という中身なのに、開いて最初に読む文になる</span></li>
+        <li><span>見出しが実験の識別子 <code>churned_classification</code>。名前は「まだ付けていません」</span></li>
+        <li><span>次にすることの帯は「この画面で、当てにならない結果を確認する」で、ボタンが無い</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="sm" role="img" aria-label="直した推論の結論の画面のモック">
+        <div class="s-bar">
+          <span class="s-logo">ML-Studio</span><span class="s-pick"><small>問題</small>解約の引き止め ▾</span><span class="s-home">⌂ 問題のページ</span>
+          <span class="s-steps"><span class="s-step done"><span class="d">✓</span>問題の設定</span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span>データの分析</span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span>モデル</span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span>学習・評価</span><span class="s-arrow">›</span><span class="s-step done now"><span class="d">5</span><span class="v red"></span>推論</span></span>
+        </div>
+        <div class="s-next"><span class="lb">次にすること</span><span class="here">この画面です ↓</span><span class="tt">推論の段階で、当てにならない結果を確認する</span></div>
+        <div class="s-body">
+          <div class="s-layout wide">
+            <div class="s-nav"><div>推論パッケージ</div><div class="on">結果</div><div>方策パッケージ</div></div>
+            <div class="s-main">
+              <div class="s-hdr">
+                <span class="s-crumb">推論 / 結果 ・ <code>churned_classification</code></span>
+                <span class="s-h1">推論の結果 2026-12-12 01:19</span>
+                <span class="s-desc">予測をもとに、手を打つ行を決めた。<span class="s-btn txt">名前を付ける</span></span>
+                <span class="s-actions"><span class="s-btn icon">CSV</span><span class="s-btn icon">…</span></span>
+              </div>
+              <div class="s-card fail">
+                <span class="b fail big">✕ この結果: 失敗</span>
+                <span class="s-big">この結論は当てにできません</span>
+                <ul class="s-ul"><li>正解率は 66.7% (12 件中 8 件)。</li><li>いつも「no」と答えるだけでも 75% になる。</li><li>いつも同じ答えを選ぶ場合を上回らない。</li></ul>
+                <span class="s-ref">出た結論 (参考): 12 件のうち 12 件を選ぶ。費用は合わせて 18,000、見込みの得は 11,466。</span>
+              </div>
+              <div class="s-row" style="justify-content:flex-start"><span class="s-btn sec">1 枚に書き出す</span><span style="font-size:11px;color:#667085">失敗のときは結論の文を書かず、ラベルと理由だけを出す</span></div>
+              <div class="s-card">
+                <div class="s-row"><h5>決めた前提</h5><span class="s-btn sec">前提を直す</span></div>
+                <div class="s-tiles"><div class="s-tile"><span>当たり 1 件の価値</span><b>24,000</b></div><div class="s-tile"><span>1 件への行動の費用</span><b>1,500</b></div><div class="s-tile"><span>行動で防げる割合</span><b>20%</b></div><div class="s-tile"><span>行動する件数の上限</span><b>300</b></div></div>
+              </div>
+              <div class="s-row" style="font-size:11px;color:#667085"><span>▸ 補足: 推論に使わなかった列 (結果には影響しません)</span></div>
+            </div>
+            <div class="s-rail">
+              <div><h6>この問題</h6><span class="m">解約の引き止め</span></div>
+              <div><h6>元の学習</h6><span class="b warn">学習の評価: 注意</span></div>
+              <div><h6>この結果</h6><span class="m">入力: テスト用の分割<br><span class="s-path">…/解約の引き止め/outputs/dataset ⧉</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>失敗のときは、カードの枠を赤にして見出しを「この結論は当てにできません」にする。理由の 3 つをカードの中に入れ、結論の文は下に灰の小さな文字で「参考」として残す。隠さずに弱める形</li>
+        <li>次にすることは今の決まりどおり上の帯が持つ (この画面では「この画面です」)。画面の中に別の行き先のボタンは足さない</li>
+        <li>「1 枚に書き出す」は理由の下に移す。失敗のときに結論の文を書かない今の動きは、当てにならないことを人に伝える手段なので残す</li>
+        <li>「推論に使わなかった列」は、前提の下の灰の補足に畳む</li>
+        <li>見出しは名前か「推論の結果 + 時刻」にし、識別子はパンくずの横に小さく。「消す」は「…」のメニューへ</li>
+        <li>良い・注意のときは今の形のまま、バッジだけ一段大きくする。注意のときは結論の下に「なぜ注意か」を 1〜2 行添える</li><li>学習の評価が「下回る」の実験から作った結果は、今の決まりどおり結論を隠したまま (「承知の上で結論を見る」の後に出す)。この案が弱めて見せるのは、それ以外で「この結果: 失敗」になったときだけ。2 つの扱いの関係は、先に決まりの側で整理する</li><li>赤の枠と「…」のメニューは今の共通の部品に無いので、Card に赤の tone、部品にメニューを足す (進める順の 2)</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s2">
+  <div class="head">
+    <span class="k">ML-Studio ・ 2 ・ 全ての画面に効く</span>
+    <h2>上部のバーと、次にすることの帯</h2>
+    <p class="goal">使う人がしたいこと: 今どの問題のどの段階にいて、全体がどこまで進んだかを一目で知る。別の段階へ移る。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="../images/studio-now-03-bar-1440.png" alt="今の上部のバーと次にすることの帯。段階の 5 つの点が全て緑" loading="lazy"></div>
+      <ol class="issues">
+        <li><span>段階の 5 つの点が全て同じ緑。推論の結果が失敗でも分からない</span></li>
+        <li><span>「問題のページ」が段階と同じ並びと形で置かれ、6 つ目の段階に見える</span></li>
+        <li><span>段階の名前は 13px の灰で、番号も矢印も無い。順に進むものに見えない</span></li>
+        <li><span>次にすることの帯は画面によって 3 つの形がある (題が無い、ボタンが無い)。文の左端が下の本文とそろわない</span></li>
+        <li><span>見出し、本文、ボタンで「当てにならない結果を確認する」を 3 回くり返す</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="sm" role="img" aria-label="直した上部のバーと次にすることの帯のモック">
+        <div class="s-bar">
+          <span class="s-logo">ML-Studio</span><span class="s-pick"><small>問題</small>解約の引き止め ▾</span><span class="s-home">⌂ 問題のページ</span>
+          <span class="s-steps"><span class="s-step done"><span class="d">✓</span>問題の設定</span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span>データの分析</span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span>モデルの作成・選定</span><span class="s-arrow">›</span><span class="s-step done now"><span class="d">4</span>学習・評価</span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span><span class="v red"></span>推論</span></span>
+          <span class="s-right"><span>▢ チュートリアル</span><span>☾</span></span>
+        </div>
+        <div class="s-next"><span class="lb">次にすること</span><span class="s-btn">当てにならない結果を確認する</span><span class="tt">推論の段階で、当てにならない結果を確認する</span><span class="bd">最も新しい推論の結果は当てにならない。結果の画面で理由と次にすることを確認します。</span></div>
+        <div class="s-body" style="min-height:70px"><span style="color:#98a2b3;font-size:11px">(段階の画面がここから始まる)</span></div>
+      </div>
+      <ol class="fixes">
+        <li>段階は番号の付いた円と矢印でつなぎ、順に進むものに見せる。済んだ段階はチェック、今の段階は明るい地と太字</li>
+        <li>推論の円の右上に、最新の結果の良し悪しを小さな赤か黄の点で重ねる。値は今も API が返している。色だけにしないよう、読み上げと文字のヒントで「最新の結果: 失敗」と伝える</li><li>古い、前提が不足、実行中、不要も形で見分ける (決まり 2 の ↻、⊘、◐、–)</li>
+        <li>「問題のページ」は家の絵の小さなリンクにし、段階との間に区切り線を入れる</li>
+        <li>帯はどの画面も「次にすること → 題 → 本文」の 3 段にし、ボタンを右に置く。題とボタンが同じ文なのは、ボタンの文を各アプリの next.label そのままにする今の約束のため。短くするには約束を変える必要があり、機能が要るものに入れた</li>
+        <li>行き先の画面にいるときは、ボタンの場所に「この画面です ↓」を灰で出す</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s3">
+  <div class="head">
+    <span class="k">ML-Studio ・ 3</span>
+    <h2>問題のページ</h2>
+    <p class="goal">使う人がしたいこと: 自分の問題がどこまで進み、結論が当てになるかを知る。次の 1 手を打つ。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="../images/studio-now-03-problem-page-1440.png" alt="今の問題のページ。進み具合の 5 行が緑の済み、結果の失敗は一番下" loading="lazy"></div>
+      <ol class="issues">
+        <li><span>進み具合の 5 行が全て緑の「済み」。一番知りたい「結論は当てになるか」は、一番下の小さな赤のバッジにある。幅 390 では 1 画面目に出ない</span></li>
+        <li><span>失敗した結果の文「12 件のうち 12 件を選ぶ。」が、普通の結論と同じ黒の文字で出る</span></li>
+        <li><span>5 行の「開く」が同じ青で並び、全て済みのときも 5 行で 240px を取る。肝心の「最新の結果は当てにならない」は推論の行の括弧の中にある</span></li>
+        <li><span>実験の行の黄のバッジが長い文のまま</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="sm" role="img" aria-label="直した問題のページのモック">
+        <div class="s-body">
+          <div class="s-hdr"><span class="s-crumb">問題のページ</span><span class="s-h1">解約の引き止め</span><span class="s-actions"><span class="s-btn txt">問題の設定を開く</span></span></div>
+          <div class="s-card accent">
+            <div class="s-row"><span><span style="font-size:10px;font-weight:700;color:#2563eb">次にすること</span><br><b>推論の段階で、当てにならない結果を確認する</b><br><span style="color:#667085;font-size:11.5px">最も新しい推論の結果は当てにならない。</span></span><span class="s-btn">当てにならない結果を確認する</span></div>
+          </div>
+          <div class="s-card fail">
+            <div class="s-row"><h5>最新の結果</h5><span style="font-size:11px;color:#667085">2026-12-12 01:19</span></div>
+            <div class="s-row" style="justify-content:flex-start"><span class="b fail">✕ この結果: 失敗</span><span style="color:#667085">12 件のうち 12 件を選ぶ。</span></div>
+            <div class="s-row" style="justify-content:flex-start;border-top:1px solid #e4e7ec;padding-top:6px"><span style="font-size:11px;color:#667085">最新の実験</span><span>churned_classification</span><span class="b warn">学習の評価: 注意</span></div>
+          </div>
+          <div class="s-collapse"><span class="s-dots"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></span><span>5 つの段階が全て済み</span><span style="margin-left:auto;color:#2563eb">開く ▾</span></div>
+          <div class="s-card">
+            <h5>推論の結果 <span style="font-weight:400;color:#667085">1 件</span></h5>
+            <div class="s-row"><span><span style="color:#667085">2026-12-12 01:19</span>　12 件のうち 12 件を選ぶ。</span><span class="b fail">この結果: 失敗</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>次にすることの欄のすぐ下に「最新の結果」を上げる。良し悪しのバッジと決めたことを並べ、失敗のときは枠を赤に、決めたことを灰にする</li>
+        <li>同じ欄に最新の実験を 1 行で添える。残りの実験と結果は今の一覧に残す</li>
+        <li>全ての段階が済んでいるときは、進み具合を 5 つの点の 1 行に畳む。古いか前提が不足の段階があるときは畳まず、その行を上に出す</li>
+        <li>この画面の緑は、次にすることのボタン 1 つだけ</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s4">
+  <div class="head">
+    <span class="k">ML-Studio ・ 4</span>
+    <h2>狭い画面 (幅 390)</h2>
+    <p class="goal">使う人がしたいこと: スマホやタブレットのブラウザでも、今の状態と結論を読める。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shots-phone">
+        <div class="shot"><img src="../images/studio-now-03-problem-page-390.png" alt="幅 390 の問題のページ。上部のバーが 3 行に折り返している" loading="lazy"></div>
+        <div class="shot"><img src="../images/studio-now-09-infer-conclusion-390.png" alt="幅 390 の結論の画面。左の欄が残り、本文が細く潰れている" loading="lazy"></div>
+      </div>
+      <ol class="issues">
+        <li><span>上部のバーが 3 行に折り返し、次にすることの帯と合わせて 330〜380px を取る</span></li>
+        <li><span>推論の 2 画面は左の欄が残り、本文が 130px に潰れる。見出しは「chur…」で切れ、「消す」が画面の外にはみ出す</span></li>
+        <li><span>段階の中を移る手段が、5 つの段階で全て違う (リンク 1 つ、貼り付いた帯、絵のボタン、三本線、左の欄)</span></li>
+        <li><span>データの分析では、貼り付いた帯が下の要点の見出しを隠す</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="narrow" role="img" aria-label="幅 390 の結論の画面のモック">
+        <div class="n-bar">
+          <div class="r1"><span class="s-logo">ML-Studio</span><span class="s-right"><span>▢</span><span>☾</span></span></div>
+          <div class="r2"><span class="s-pick"><span><small>問題 </small>解約の引き止め</span>▾</span><span style="font-size:13px">⌂</span></div>
+          <div class="n-steps"><span class="s-step done"><span class="d">✓</span></span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span></span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span></span><span class="s-arrow">›</span><span class="s-step done"><span class="d">✓</span></span><span class="s-arrow">›</span><span class="s-step done now"><span class="d">5</span><span class="v red"></span></span><span class="cur">推論</span></div>
+        </div>
+        <div class="n-next"><span class="tt">当てにならない結果を確認する</span><span style="font-size:10.5px;color:#475467">この画面です ↓ ・ ▸ 理由</span></div>
+        <div class="n-body">
+          <div class="s-tabs"><span>推論パッケージ</span><span class="on">結果</span><span>方策パッケージ</span></div>
+          <div class="s-hdr"><span class="s-crumb">推論 / 結果</span><span class="s-h1" style="font-size:16px">推論の結果 2026-12-12 01:19</span><span class="s-actions"><span class="s-btn icon">…</span></span></div>
+          <div class="s-card fail"><span class="b fail">✕ この結果: 失敗</span><span class="s-big" style="font-size:13.5px">この結論は当てにできません</span><ul class="s-ul"><li>正解率は 66.7% (12 件中 8 件)。</li><li>いつも「no」でも 75% になる。</li></ul></div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>上部のバーは 2 行と段階の 1 行にする。1 行目はロゴと絵のボタン、2 行目は問題の欄と家の絵 (問題のページ)。段階は番号の円だけを並べ、今の段階だけ名前を出す。押せる所は 44px 角を保つ</li>
+        <li>次にすることの帯は題の 1 行とボタンだけにし、理由は開閉に畳む</li>
+        <li>段階の中の移動は、幅 960 より狭いときは頭のタブの帯 1 つにそろえる。貼り付けない。左の欄は出さない。ただし今の決まりでは段階の中の移動は各段階が決める (共通の部品にしない) ので、この直し方は「狭い画面の形だけは ML-Studio が決める」という決まりの変更を伴う。変えないなら、推論の 2 画面の崩れだけを ML-Provide で直す</li>
+        <li>これで上の帯は 200px 以内に収まる</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s5">
+  <div class="head">
+    <span class="k">ML-Studio ・ 5</span>
+    <h2>学習・評価の段階</h2>
+    <p class="goal">使う人がしたいこと: 学習を起動し、終わった実験の結果が良いかを確かめて、推論へ進む。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shot"><img src="../images/studio-now-07-stage-train-1440.png" alt="今の学習・評価の画面。学習の準備のカードが大きく、実験の表は下の端に 1 行だけ見える" loading="lazy"></div>
+      <ol class="issues">
+        <li><span>学習の準備は 3 つとも済みなのに、パス付きで 325px を取る。一番大事な「これまでの学習」の表は、画面の下の端に 1 行しか見えない</span></li>
+        <li><span>この段階の主な操作「学習を起動」が、右上の枠だけのボタン</span></li>
+        <li><span>実験の表に良し悪しの列が見える所に無い。右の欄のベストは「0.6696 valid/loss」と数だけで、良いか悪いかが分からない</span></li>
+        <li><span>実験が 1 件でも、絞り込みの欄とチップと列の選択が 2 行を取る</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="sm" role="img" aria-label="直した学習・評価の画面のモック">
+        <div class="s-body">
+          <div class="s-layout wide">
+            <div class="s-nav"><div class="on">プロジェクト</div><div>ジョブ</div></div>
+            <div class="s-main">
+              <div class="s-hdr"><span class="s-crumb">学習・評価</span><span class="s-h1">解約の引き止め</span><span class="s-desc">モデルを学習し、取っておいたデータで当たり具合を測る。</span><span class="s-actions"><span class="s-btn sec">▷ 学習を起動</span></span></div>
+              <div class="s-collapse"><span class="b done">準備</span><span>データセット、モデルの定義、学習の環境が 3 つとも済み</span><span style="margin-left:auto;color:#2563eb">再確認 ・ 詳しく ▾</span></div>
+              <div class="s-card">
+                <h5>これまでの学習 <span style="font-weight:400;color:#667085">1 件</span></h5>
+                <div class="s-scroll"><table class="s-table">
+                  <tr><th>判定</th><th>実験</th><th>状態</th><th>エポック</th><th class="n">valid/loss</th><th>default との差</th></tr>
+                  <tr><td><span class="b warn">注意</span></td><td><b>churned_classification</b><br><span style="color:#667085">2026-12-12 01:19</span></td><td><span class="b done">完了</span></td><td>1 / 1</td><td class="n">0.6696</td><td><code style="font-size:10px">trainer.epochs=1</code></td></tr>
+                </table></div>
+              </div>
+            </div>
+            <div class="s-rail">
+              <div><h6>これまでの結果</h6><span class="m">実験 1 件 (完了 1)</span></div>
+              <div><h6>ベスト</h6><span>0.6696 valid/loss</span><br><span class="b warn">学習の評価: 注意</span></div>
+              <div><h6>このプロジェクト</h6><span class="s-path">…/ml-projects/解約の引き止め ⧉</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>学習の準備は、全て済みのときは 1 行に畳む。済みでないものがあるときだけ今のカードを開き、その行を上に出す</li>
+        <li>実験の表の左端に「判定」の列を置き、良し悪しのバッジを出す。「default との差」と「モデルの定義」は右へ</li>
+        <li>「学習を起動」は、ML-Dashboard が自分で持つ進み具合で次にすることが学習の起動のときだけ緑にし、それ以外は枠のボタンにする。ML-Studio の帯の値は段階の画面に渡っていないので、帯には合わせられない</li>
+        <li>絞り込みの欄とチップは、実験が 6 件以上のときだけ出す</li>
+        <li>右の欄のベストの値の横に、その実験の判定のバッジを並べる</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-others">
+  <div class="head">
+    <span class="k">ML-Studio ・ 他の画面</span>
+    <h2>他の画面の直し</h2>
+  </div>
+  <div class="others">
+    <table>
+      <thead><tr><th>画面</th><th>今の問題</th><th>直し方</th></tr></thead>
+      <tbody>
+        <tr><td>ホーム (問題が無いとき)</td><td>案内のカードの右 360px と下の 540px が空く。「チュートリアルで始める」と「新しい問題を作る」の違いが色だけ</td><td>カードを幅 720px の中央にする。2 つの始め方を横並びの 2 枚のカードに分け、それぞれ何から始めるかを 1 行で添える (今ある文を分けて置くだけ)</td></tr>
+        <tr><td>ホーム (問題の一覧)</td><td>幅 390 では時刻が右半分を取り、名前が細い列に押し込まれる。「新しい問題を作る」の緑が行より目立つ</td><td>「新しい問題を作る」は枠のボタン。幅 390 では時刻を名前の下へ</td></tr>
+        <tr><td>問題の設定</td><td>塗りの緑のボタンが 2 つ、緑のバッジが 10 個。「全ての節に答えた」が 2 行に折り返す。右の欄の筋道が 9 行以上で、本文と同じ内容</td><td>要点を 3 つの数字の枠 (進み 32 / 32、見直す 1 件、書き出し済み) にする。「データの分析の段階へ」は枠のボタン。節の「答えた」は灰。筋道は頭の 4 行だけ出して「全てを見る」で開く。消すは「…」のメニューへ</td></tr>
+        <tr><td>データの分析</td><td>気付きの中身が下までスクロールしないと読めない。要点の下に 100px の空白。一度決めた目的変数と読み方の欄が毎回目に入る</td><td>気付きの欄を要点のすぐ下に上げる (注意があるときだけ)。目的変数と読み方は「目的変数 churned ・ 読み方 自動 ・ 変える」の 1 行に。幅 390 では数字の枠を 2 列の格子に</td></tr>
+        <tr><td>モデルの作成・選定</td><td>グラフが高さ 40px の帯にしか描かれず、ノードの文字が 7px ほどで読めない。ツールバーは「新規」「開く」「保存」以外の 8 つほどが絵だけで、学習のプロジェクトに保存する入口が分からない</td><td>開いたときに、ノードの文字が 12px 以上になる倍率にする (縦に並べ直すのは今の整列に無い動きなので、機能が要る)。「データセットと学習のプロジェクト」に文字を付け、YAML とコードは「…」のメニューへ</td></tr>
+        <tr><td>推論 (最初の画面)</td><td>推論パッケージを足す 5 つのボタンが同じ強さで 2 行並び、一覧のパッケージを開くより目立つ。名前より識別子の方が長い</td><td>一覧の行を「名前 / 種類 ・ valid/loss ・ 時刻」の 2 行にし、行の全体を押せる形に。足す 5 つは「推論パッケージを足す」1 つのボタンにまとめ、押すと説明付きで並べる</td></tr>
+        <tr><td>骨組み (全ての段階)</td><td>左の欄の幅、本文の左端、見出しの高さ、右の欄の見出しが段階ごとにずれ、移るたびに枠が動く</td><td>見出しの帯 (PageHeader) の形と右の欄の見出しの形はそろえる。左の欄の幅のような段階の中の作りは今の決まりで各段階が決めるので、そろえるなら決まりを変える提案になる</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== ML-Mobile ===== -->
+
+<section class="screen" id="m1">
+  <div class="head">
+    <span class="k">ML-Mobile ・ 1 ・ いちばん効く</span>
+    <h2>問題の一覧と進捗</h2>
+    <p class="goal">使う人がしたいこと: 自分の問題がどの段階まで進み、どこで手を入れる必要があるかを知る。見たい問題を選ぶ。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shots-phone"><div class="shot"><img src="../images/mobile-problems_light.png" alt="今の問題のタブ。段階の状態が全て同じ黒の太字で右に並ぶ" loading="lazy"></div></div>
+      <ol class="issues">
+        <li><span>5 つの段階の状態が全て同じ黒の太字。手を入れるべき「古い」と、問題の無い「済み」「不要」の見分けがつかない</span></li>
+        <li><span>段階の行が 5 行ずつ並び、2 件の問題で画面が埋まる。1 枚の進みを一目で読む形が無い</span></li>
+        <li><span>全ての行の右の黒い ▼ が、状態の文字より目立つ</span></li>
+        <li><span>選んでいない問題のカードには、選べることを示すものが無い</span></li>
+        <li><span>大きな題と 2 行の説明が、画面の頭を取る</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="phone-pair">
+        <div class="ph" role="img" aria-label="直した問題のタブのモック">
+          <div class="ph-top"><span class="t">問題</span><span class="ic">⟳ ⚙</span></div>
+          <div class="ph-body">
+            <div class="pc sel">
+              <div class="row"><span class="nm">解約の引き止め</span><span class="chip p">✓ 選択中</span></div>
+              <div class="strip"><span><i class="mk g">✓</i>1</span><span><i class="mk a"></i>2</span><span><i class="mk n">3</i>3</span><span><i class="mk n">–</i>4</span><span><i class="mk n">–</i>5</span></div>
+              <div class="srow"><i class="mk g">✓</i><span>問題の設定</span><span class="st" style="color:var(--m-green)">済み</span></div>
+              <div class="srow hl"><i class="mk a"></i><span><b>データの分析</b></span><span class="st" style="color:var(--m-amber)">古い ▾</span><span class="why">問題の答えが変わりました</span></div>
+              <div class="srow"><i class="mk n">3</i><span>モデルの作成・選定</span><span class="st" style="color:var(--m-muted)">未着手</span></div>
+              <div class="srow"><i class="mk n">–</i><span>学習・評価</span><span class="st" style="color:var(--m-muted)">-</span></div>
+              <div class="srow"><i class="mk n">–</i><span>推論</span><span class="st" style="color:var(--m-muted)">不明</span></div>
+            </div>
+            <div class="pc">
+              <div class="row"><span class="nm">図形の写真の仕分け</span><span class="pbtn t">選ぶ</span></div>
+              <div class="strip"><span><i class="mk r">✕</i>1</span><span><i class="mk n">–</i>2</span><span><i class="mk n">–</i>3</span><span><i class="mk n">–</i>4</span><span><i class="mk n">–</i>5</span></div>
+            </div>
+          </div>
+          <div class="ph-nav"><span class="on"><i>☰</i>問題</span><span><i>〰</i>学習</span><span><i>✓</i>結果</span><span><i>◎</i>写真</span></div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>カードの頭に、5 つの段階の印を線でつないだ細い帯を置く。帯は段階の番号だけを出し、読み上げでは段階の名前と状態を読む (名前を略すと ML-Studio と同じ語を使う決まりから外れるため)。1 枚のカードの進みを 1 行で読める</li>
+        <li>段階の行の左に状態の印、右に状態の文字 (印と同じ色) と小さな灰の ▾。未着手は灰の番号にする (新しい問題で全ての行が黄になるのを避けるため)</li>
+        <li>「済み」でも「不要」でもない最初の段階の行だけ、薄い黄 (前提が不足なら薄い赤) の地にする。次に手を入れる所が一目で分かる</li>
+        <li>選んでいないカードの右に「選ぶ」を置く。段階の行は今のまま残し、押せば詳細が開く (モックでは省いた)</li>
+        <li>題は上の帯の 1 行に。説明の 2 行は、問題をまだ選んでいないときだけ出す</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="m2">
+  <div class="head">
+    <span class="k">ML-Mobile ・ 2</span>
+    <h2>結果の要約</h2>
+    <p class="goal">使う人がしたいこと: 新しい結果が当てになるかを確かめ、結論を誰かに伝えられるかを決める。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shots-phone"><div class="shot"><img src="../images/mobile-results_light.png" alt="今の結果のタブ。絞り込みのチップが 3 行を取り、結果のカードは画面の中ほどから始まる" loading="lazy"></div></div>
+      <ol class="issues">
+        <li><span>絞り込みのチップが 2 組で約 3 行を取り、最初の結果が画面の 4 割の位置から始まる</span></li>
+        <li><span>カードに一目で分かる判定が無い。「この結果」と「学習の評価」が中ほどに小さな見出し付きで並ぶ</span></li>
+        <li><span>結論を隠したカードが一番高い (理由の 3 行、大きなボタン、下の余白)</span></li>
+        <li><span>「推論パッケージの種類 / 画像」が見出しのすぐ下で 1 行を使う</span></li>
+        <li><span>「詳細を見る」が字下げされた文字だけのボタンで、下に大きな余白がある</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="phone-pair">
+        <div class="ph" role="img" aria-label="直した結果のタブのモック">
+          <div class="ph-top"><span class="t">結果</span><span class="ic">⟳</span></div>
+          <div class="ph-body">
+            <span class="ph-ctx">▣ 解約の引き止め</span>
+            <div class="pfilter"><span class="chip o">⚲ 絞り込み</span><span class="chip n">すべて</span><span class="psmall" style="margin-left:auto">4 件</span></div>
+            <div class="pc">
+              <div class="row"><b>12/1 09:30 の結果</b><span class="chip n">画像</span></div>
+              <span class="chip r" style="justify-self:start">✕ 学習の評価: 下回る</span>
+              <b style="font-size:13px">結論はまだ出していません。</b>
+              <span class="psmall">この推論パッケージは、学習の評価で比べる相手を明らかに下回った実験から作ったため、結論を出していません。</span>
+              <div class="row"><span class="pbtn o">承知の上で結論を見る</span><span class="pbtn t">詳細を見る ›</span></div>
+            </div>
+            <div class="pc">
+              <div class="row"><b>12/1 08:10 の結果</b><span class="chip n">画像</span></div>
+              <span class="chip g" style="justify-self:start">✓ 学習の評価: 上回る</span>
+              <span style="font-size:13px"><b>当てになります。</b>正解率は 91% です</span>
+              <span class="psmall">決めたこと: 解約しそうな顧客を見分けます</span>
+              <div class="row"><span></span><span class="pbtn t">詳細を見る ›</span></div>
+            </div>
+          </div>
+          <div class="ph-nav"><span><i>☰</i>問題</span><span><i>〰</i>学習</span><span class="on"><i>✓</i>結果</span><span><i>◎</i>写真</span></div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>絞り込みは 1 行の帯にまとめ、「絞り込み」を押すと下から 2 組のチップを出す。選んだ条件は帯に並べる (組み合わせの決まりは今のまま)</li>
+        <li>カードの 1 行目に時刻と種類の小さなチップ、2 行目に学習の評価を印と短い文のチップで出す (印だけにすると読み上げで伝わらないため)。「推論パッケージの種類」の行は外す</li>
+        <li>その下に「この結果」を一番強く (「当てになります。」を太字)。一覧で一番知りたい答えのため</li>
+        <li>結論を隠したカードは、理由の文は今のまま、「承知の上で結論を見る」と「詳細を見る」を同じ行に並べて高さを詰める</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="m3">
+  <div class="head">
+    <span class="k">ML-Mobile ・ 3</span>
+    <h2>学習の進捗</h2>
+    <p class="goal">使う人がしたいこと: 動いている学習が順調か、いつ終わるかを知り、止めるべきかを決める。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shots-phone"><div class="shot"><img src="../images/mobile-training_light.png" alt="今の学習のタブ。状態が細い普通の文字で、開始時刻、経過時間、残り時間が同じ強さで並ぶ" loading="lazy"></div></div>
+      <ol class="issues">
+        <li><span>状態「実行中」「完了」「中断」「失敗」が細い普通の文字。失敗したジョブが目に入らない</span></li>
+        <li><span>開始時刻、経過時間、残り時間が同じ強さで並び、知りたい残り時間が埋もれる。1 件で画面の約 3 割</span></li>
+        <li><span>「学習を止める」が全幅の灰の枠のボタン。取り消せない操作なのに色で区別されていない</span></li>
+        <li><span>カードを押すと曲線が出ることが、頭の説明 1 文でしか分からない</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="phone-pair">
+        <div class="ph" role="img" aria-label="直した学習のタブのモック">
+          <div class="ph-top"><span class="t">学習</span><span class="ic">⟳</span></div>
+          <div class="ph-body">
+            <span class="ph-ctx">▣ 解約の引き止め</span>
+            <div class="pc">
+              <div class="row"><span class="chip p">● 実行中</span><span class="psmall">11/30 21:05 開始</span></div>
+              <span class="pwarn">▲ 損失が下がっていません。</span>
+              <div class="pbig"><b>12 / 20 <span style="font-size:11px;font-weight:400">エポック</span></b><span>長くて 8 分ほど</span></div>
+              <div class="pbar"><i style="width:60%"></i></div>
+              <span class="psmall">経過 12 分</span>
+              <div class="row"><span class="pbtn danger">学習を止める</span><span class="pbtn t">損失の曲線 ›</span></div>
+            </div>
+            <div class="pc">
+              <div class="row"><span style="display:flex;gap:4px"><span class="chip g">✓ 完了</span><span class="chip n">早期終了</span></span><span class="psmall">11/30 19:00 開始</span></div>
+              <div class="pbig"><b>25 / 50 <span style="font-size:11px;font-weight:400">エポック</span></b><span>35 分</span></div>
+              <div class="pbar"><i style="width:50%;background:var(--m-green)"></i></div>
+              <span class="psmall">「検証の損失」の最良は 15 エポック目でした。その後良くならなかったので、25 エポックで止めました。</span>
+              <div class="row"><span class="pbtn o">同じ設定でやり直す</span><span class="pbtn t">損失の曲線 ›</span></div>
+            </div>
+          </div>
+          <div class="ph-nav"><span><i>☰</i>問題</span><span class="on"><i>〰</i>学習</span><span><i>✓</i>結果</span><span><i>◎</i>写真</span></div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>カードの頭に状態のチップ (失敗は赤、中断は黄、完了は緑、実行中は主色)。開始時刻は右に小さく</li>
+        <li>エポックを大きな数字で、同じ行の右に残り時間 (終わったジョブは所要時間)。経過などの補足は小さな 1 行に</li>
+        <li>失敗と中断のジョブは、進捗のバーも状態の色にする</li>
+        <li>「学習を止める」は左下の小さな赤の枠のボタン。右下に「損失の曲線 ›」を置き、押せることを示す。頭の説明は要らなくなる</li>
+        <li>語は今の画面のまま「損失」にした。loss を訳さずに出すかは ML-Studio の Issue #255 で話している最中</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="m4">
+  <div class="head">
+    <span class="k">ML-Mobile ・ 4</span>
+    <h2>結果の詳細</h2>
+    <p class="goal">使う人がしたいこと: 結論の 1 文を確かめ、当てにできる理由を読み、人に伝える。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shots-phone"><div class="shot"><img src="../images/mobile-result_detail_light.png" alt="今の結果の詳細。全ての部分が同じ灰の箱で、下半分が空いている" loading="lazy"></div></div>
+      <ol class="issues">
+        <li><span>一覧で見えていた学習の評価が、詳細では「詳しく」を開くまで出ない</span></li>
+        <li><span>「共有する」が「詳しく」の中にあり、閉じていると見えない</span></li>
+        <li><span>題「結果の詳細」、「結果の一覧へ戻る」、「問題: …」が頭の約 2 割を取る</span></li>
+        <li><span>結論、理由、曲線の行、「詳しく」が全て同じ灰の箱で強弱が無い。下半分は空く</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="phone-pair">
+        <div class="ph" role="img" aria-label="直した結果の詳細のモック">
+          <div class="ph-top"><span class="back">←</span><span class="t" style="font-size:15px">12/5 12:51 の結果</span><span class="ic">⇪</span></div>
+          <div class="ph-body">
+            <span class="psmall">解約の引き止め</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip a">▲ この結果: 注意</span><span class="chip a">▲ 学習の評価: 差なし</span></div>
+            <span class="psmall">結論</span>
+            <span class="pconc">12 件のうち 7 件を「解約」と判断した</span>
+            <span class="psmall">保留の 1 件は正解率に数えない。</span>
+            <div class="pdiv"></div>
+            <b style="font-size:12.5px">▲ なぜ当てにできないか</b>
+            <ul style="margin:0;padding-left:1.1em;font-size:11.5px"><li>当たった割合は 92% (12 件中 11 件)。</li><li>いつも「解約しない」でも 75% になる。</li><li>確かめた件数が少なく、差があるとは言えない。</li></ul>
+            <div class="plistrow"><span>元の学習の 損失の曲線</span><span>›</span></div>
+            <div class="plistrow"><span>詳しく</span><span>▾</span></div>
+          </div>
+          <div class="ph-nav"><span><i>☰</i>問題</span><span><i>〰</i>学習</span><span class="on"><i>✓</i>結果</span><span><i>◎</i>写真</span></div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>上の帯に戻る矢印と「12/5 12:51 の結果」、右に共有のボタン (動きは「詳しく」の中の共有と同じ)</li>
+        <li>頭に「この結果」と「学習の評価」のチップを並べる (学習の評価は今「詳しく」の中にある値)</li>
+        <li>結論は箱で囲まずに大きく。理由は区切り線と見出しで分け、注意のときは見出しに黄の印を付ける</li>
+        <li>曲線と「詳しく」は 48dp の行で並べる</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="m5">
+  <div class="head">
+    <span class="k">ML-Mobile ・ 5</span>
+    <h2>接続できないとき</h2>
+    <p class="goal">使う人がしたいこと: 接続が切れていても、最後に読めた一覧を見る。いつの一覧かを知る。</p>
+  </div>
+  <div class="compare">
+    <div class="side">
+      <span class="label asis">AS-IS</span>
+      <div class="shots-phone"><div class="shot"><img src="../images/mobile-problems_snapshot_light.png" alt="今の接続できないときの問題のタブ。赤のエラーのカードと紫の帯が重なり、画面の約 4 割を取る" loading="lazy"></div></div>
+      <ol class="issues">
+        <li><span>赤のエラーのカード (4 行の文と大きな「再読み込み」) と、紫の帯が上下に重なり、画面の約 4 割を取る</span></li>
+        <li><span>赤が強く、最後に読めた一覧が見られることの方が分かりにくい (帯の色は今の決まりの secondaryContainer)</span></li>
+        <li><span>外では接続がよく切れるので、問題、学習、結果の 3 つのタブで毎回これが出る</span></li>
+      </ol>
+    </div>
+    <div class="side">
+      <span class="label tobe">TO-BE</span>
+      <div class="phone-pair">
+        <div class="ph" role="img" aria-label="直した接続できないときのモック">
+          <div class="ph-top"><span class="t">問題</span><span class="ic">⟳ ⚙</span></div>
+          <div class="ph-body">
+            <div class="pband"><b>接続できません。11/30 21:05 の一覧です</b><span class="pbtn t">再読み込み</span><small>一覧は古いかもしれません。▸ 確かめること</small></div>
+            <div class="pc">
+              <div class="row"><span class="nm">解約の引き止め</span><span class="chip p">✓ 選択中</span></div>
+              <div class="strip"><span><i class="mk g">✓</i>1</span><span><i class="mk a"></i>2</span><span><i class="mk n">3</i>3</span><span><i class="mk n">–</i>4</span><span><i class="mk n">–</i>5</span></div>
+            </div>
+            <div class="pc">
+              <div class="row"><span class="nm">図形の写真の仕分け</span><span class="pbtn t">選ぶ</span></div>
+              <div class="strip"><span><i class="mk r">✕</i>1</span><span><i class="mk n">–</i>2</span><span><i class="mk n">–</i>3</span><span><i class="mk n">–</i>4</span><span><i class="mk n">–</i>5</span></div>
+            </div>
+          </div>
+          <div class="ph-nav"><span class="on"><i>☰</i>問題</span><span><i>〰</i>学習</span><span><i>✓</i>結果</span><span><i>◎</i>写真</span></div>
+        </div>
+      </div>
+      <ol class="fixes">
+        <li>届かないときは、赤のカードと帯を 1 つの帯にまとめる。色は今の帯と同じ secondaryContainer。1 行目に「接続できません。11/30 21:05 の一覧です」、右に文字だけの「再読み込み」</li>
+        <li>2 行目に、今の帯にあるタブごとの 1 文 (「接続するまで「学習を止める」は使えません。」など) を置く。確かめることの長い文 (Mac の ML-Studio が動いているか、Tailscale) は、帯を押すと開く</li>
+        <li>401 など ML-Studio が返したエラーでは、今の赤のエラーのカードのまま (接続し直す必要があるため)</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="m-others">
+  <div class="head">
+    <span class="k">ML-Mobile ・ 他の画面</span>
+    <h2>他の画面の直し</h2>
+  </div>
+  <div class="others">
+    <table>
+      <thead><tr><th>画面</th><th>今の問題</th><th>直し方</th></tr></thead>
+      <tbody>
+        <tr><td>損失の曲線</td><td>系列のボタンの見た目が逆に読める (表示中が薄く、隠したものに取り消し線)。操作の説明が 3 行。縦の目盛りの桁がそろわない</td><td>系列のボタンを曲線の上に移し、表示中は塗りとチェック、隠したものは枠だけ。取り消し線はやめる。説明は 1 行に。目盛りの桁をそろえる</td></tr>
+        <tr><td>写真で推論</td><td>結論「丸の可能性が高いです」が一番下の普通の文字。撮った後も選ぶ部分が上に残る</td><td>結果のカードの 1 行目に結論を大きく。「写真を撮る」と「ギャラリーから選ぶ」は横に半分ずつ。赤のパッケージでは「20 枚中 3 枚だけ当たりました」を理由より先に</td></tr>
+                        <tr><td>文字を最大にしたとき</td><td>段階の理由が途中で切れ、▾ が行の中ほどに浮く</td><td>理由を全文で折り返し、▾ を名前の行の右端にそろえる (名前と状態を下へ回す今の決まりはそのまま)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="order">
+  <div class="prose">
+    <p class="eyebrow">3. 進める順</p>
+    <h2>決まりを先に、画面は効き目の順に</h2>
+    <p>画面を 1 つずつ直すより、先に決まりを 1 か所で決める方が速く、そろいます。ML-Studio の共通の部品 (Badge、Button、Card) と ML-Mobile のテーマを直せば、多くの画面が一度に変わるためです。</p>
+  </div>
+  <div class="others">
+    <table>
+      <thead><tr><th>順</th><th>やること</th><th>どこで</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>5 つの決まりと状態の 5 つの意味を、設計に書く。段階の中の移動の狭い画面の形を ML-Studio が決めるかどうか (今の決まりを変えるか) も、ここで決める</td><td>ML-Studio の docs/DESIGN.md (R12 と共通の部品)、ML-Mobile の docs/DESIGN.md</td></tr>
+        <tr><td>2</td><td>バッジ (済みの灰、良し悪しの短い形) とボタンの強さを部品で直す。Card に赤の tone、部品に「…」のメニューを足す</td><td>ML-Studio の parts/common.tsx、ML-Mobile のテーマと共通の部品</td></tr>
+        <tr><td>3</td><td>推論の結論の画面 (失敗のときの強弱を逆に)</td><td>ML-Provide</td></tr>
+        <tr><td>4</td><td>上部のバー、次にすることの帯、狭い画面の形</td><td>ML-Studio</td></tr>
+        <tr><td>5</td><td>ML-Mobile の問題の一覧、結果の要約、学習の進捗</td><td>ML-Mobile</td></tr>
+        <tr><td>6</td><td>問題のページ、学習・評価、他の段階の画面</td><td>ML-Studio、各アプリ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <h3>機能が要るもの (この案では扱わない)</h3>
+    <ul class="fixes">
+      <li>ホームの問題の一覧の行に、最新の結果の良し悪しを出す (一覧の応答にその値が要る)</li>
+      <li>推論の最初の画面に、最新の結果の行を出す (パッケージの一覧の応答に結果が要る)</li>
+      <li>問題の設定の「見直す 1 件」を押して、その問いへ移る (今その移動があるかは画面から分からない)</li>
+      <li>次にすることのボタンの文を題より短くする (next に短い文を足す約束の変更)</li>
+      <li>モデルの作成・選定のグラフを、開いたときに縦の 1 列に並べる (今の整列は左から右)</li>
+      <li>ML-Mobile で、手を入れる段階がある問題を上に並べる。曲線の操作の説明を初めてのときだけ出す。上の帯で接続の状態を全てのタブに出す。実行中の学習があるとき学習のタブに点を付ける (どちらもアプリ全体で持つ値が要る)</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <span>ML-Studio の画面は手元で立ち上げて撮り (例の課題「解約の引き止め」、1 エポックだけ学習)、ML-Mobile は画面のテストが残した画像を使った。</span>
+  <span>TO-BE のモックは全て案。中の値は今の画面の値を使い、無いものは例とした。今のアプリについての記述は、各リポジトリの設計、操作ガイド、コードに当たって確かめた。</span>
+</footer>
+
+</div>
+</body>
+</html>
